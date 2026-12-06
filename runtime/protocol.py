@@ -166,3 +166,85 @@ def kafka_ordering_risk(*,idempotence,retries,max_in_flight,acks):
     if idempotence and (retries==0 or max_in_flight>5 or acks not in ("all",-1)):
         raise ValueError("incompatible idempotent producer settings")
     return not idempotence and retries>0 and max_in_flight>1
+
+def validate_modbus_pdu(request, response):
+    """Validate common successful read/write exchanges, offline only."""
+    if not isinstance(request,bytes) or not isinstance(response,bytes) or not 1<=len(request)<=253 or not 1<=len(response)<=253:
+        raise ValueError("invalid PDU")
+    fc=request[0]
+    if fc not in (1,2,3,4,5,6,15,16) or response[0]!=fc:
+        raise ValueError("unsupported or mismatched function")
+    if len(request)<5:
+        raise ValueError("short request")
+    start,value=struct.unpack(">HH",request[1:5])
+    if fc in (5,6):
+        if len(request)!=5 or response!=request or (fc==5 and value not in (0,0xff00)):
+            raise ValueError("invalid single write or echo")
+        return {"function":fc,"address":start,"value":value}
+    limit={1:2000,2:2000,3:125,4:125,15:1968,16:123}[fc]
+    if not 1<=value<=limit or start+value>65536:
+        raise ValueError("invalid address range or quantity")
+    size=(value+7)//8 if fc in (1,2,15) else value*2
+    if fc in (1,2,3,4):
+        if len(request)!=5 or len(response)!=size+2 or response[1]!=size:
+            raise ValueError("invalid read byte count")
+        data=response[2:]
+    else:
+        if len(request)!=size+6 or request[5]!=size or response!=request[:5]:
+            raise ValueError("invalid multiple write or echo")
+        data=request[6:]
+    if fc in (1,2,15):
+        if value%8 and data[-1]>>(value%8):
+            raise ValueError("nonzero padding bits")
+        values=[(data[i//8]>>(i%8))&1 for i in range(value)]
+    else:
+        values=list(struct.unpack(">"+"H"*value,data))
+    return {"function":fc,"address":start,"values":values}
+
+def validate_modbus_exchange(request,response,transport):
+    if transport=="tcp":
+        tx,unit,pdu=parse_mbap(request)
+        rx,other,reply=parse_mbap(response)
+        if (tx,unit)!=(rx,other):
+            raise ValueError("transaction or unit mismatch")
+    elif transport=="rtu":
+        if not all(isinstance(x,bytes) and verify_modbus_rtu_frame(x.hex()) for x in (request,response)):
+            raise ValueError("invalid RTU CRC or length")
+        if not 1<=request[0]<=247 or request[0]!=response[0]:
+            raise ValueError("invalid unicast station")
+        pdu,reply=request[1:-2],response[1:-2]
+    else:
+        raise ValueError("unsupported transport")
+    return validate_modbus_pdu(pdu,reply)
+
+def parse_opcua_nodeid(value):
+    """Restricted local NodeId textual subset; not ExpandedNodeId or server validation."""
+    import re
+    import uuid
+    import base64
+    import binascii
+    if not isinstance(value,str) or len(value)>4096:
+        raise ValueError("invalid NodeId")
+    match=re.fullmatch(r"(?:ns=([0-9]{1,5});)?([isgb])=(.+)",value)
+    if not match:
+        raise ValueError("unsupported NodeId syntax")
+    ns,kind,identifier=match.groups()
+    ns=int(ns or 0)
+    if ns>65535:
+        raise ValueError("namespace index out of range")
+    if kind=="i":
+        if not re.fullmatch(r"[0-9]{1,10}",identifier) or int(identifier)>4294967295:
+            raise ValueError("numeric identifier out of range")
+        identifier=int(identifier)
+    elif kind=="g":
+        if not re.fullmatch(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}",identifier):
+            raise ValueError("invalid GUID")
+        identifier=str(uuid.UUID(identifier))
+    elif kind=="b":
+        try:
+            identifier=base64.b64decode(identifier,validate=True)
+        except binascii.Error as exc:
+            raise ValueError("invalid opaque identifier") from exc
+    elif any(ord(ch)<32 or ord(ch)==127 for ch in identifier):
+        raise ValueError("control character in string identifier")
+    return ns,kind,identifier
