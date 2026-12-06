@@ -1,2 +1,2 @@
 Pillow==13.0.0
-fonttools>=4.40
+fonttools==4.69.1
