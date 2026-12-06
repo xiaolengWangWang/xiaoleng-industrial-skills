@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 from PIL import Image,ImageDraw
 from .assets import AssetCatalog
+from .branding import background
 from .contracts import validate_handoff
 from .video import VideoRenderer,PRESETS
 from .fonts import draw_fitted
@@ -35,10 +36,9 @@ def frame_schedule(timeline,fps):
         raise ValueError("missing tail")
     return count,cover,intervals
 
-def _cover(renderer,knowledge):
+def _cover(renderer,knowledge,mode):
     # Neutral cover uses registered background, never a generated brand claim.
-    with Image.open(renderer.catalog.resolve_background()) as source:
-        im=source.convert("RGB").resize((renderer.width,renderer.height),Image.Resampling.LANCZOS)
+    im=background(renderer.catalog,(renderer.width,renderer.height),mode)
     draw=ImageDraw.Draw(im)
     b=renderer.box(Box(140,180,1780,900))
     draw.rounded_rectangle((b.x1,b.y1,b.x2,b.y2),radius=renderer.p(25),fill="#102039")
@@ -63,7 +63,7 @@ def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
     resolution=next(name for name,dim in PRESETS.items() if dim==(a["canvas"]["width"],a["canvas"]["height"]))
     renderer=VideoRenderer(assets_root,font_path=font_path,resolution=resolution,fps=fps)
     count,cover,intervals=frame_schedule(t,fps)
-    intro=_cover(renderer,k)
+    intro=_cover(renderer,k,a["mode"])
     nodes={n["asset_id"]:n for n in a["nodes"]}
     mascot=a["mascot"]["mascot_id"] if a["mascot"] else None
     current_index=-1
@@ -118,7 +118,9 @@ def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
             media={"g05":media["g05"]}
         visual=verify_decoded_frames(mp4,reference,count)
         paths={"mp4":mp4,"display_srt":Path(display),"tts_srt":Path(tts)}
-        report={"status":"draft","release_eligible":False,"delivery_mode":t["delivery_mode"],"frames":count,"fps":fps,
+        job_path=stage/"job.json"
+        job_path.write_text(json.dumps(job,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+        report={"status":"draft","mode":a["mode"],"job_reference":{"file":job_path.name,"sha256":digest(job_path)},"branding_evidence":{"mode":a["mode"],"channel_mascot":mascot,"background":"neutral_generated" if a["mode"]=="enterprise" else "registered","visual_review":"NOT_RUN"},"release_eligible":False,"delivery_mode":t["delivery_mode"],"frames":count,"fps":fps,
                 "timeline":t,"canvas":{"width":renderer.width,"height":renderer.height},"visual_reference":{"file":reference.name,"sha256":digest(reference)},"visual_evidence":visual,"artifacts":{name:path.name for name,path in paths.items()},"hashes":{name:digest(path) for name,path in paths.items()},
                 "gates":{f"G{i:02d}":("PASS" if i==5 else "NOT_RUN") for i in range(1,12)},"media":media,
                 "audio_evidence":audio,"geometry_evidence":geometry,"voice_authorized":False,"word_alignment":"NOT_RUN"}

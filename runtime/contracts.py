@@ -4,6 +4,7 @@ import math
 from pathlib import Path
 from jsonschema import Draft202012Validator
 from .poster import STATES,normalize_nodes
+from .branding import assert_neutral
 from .engine_v10_1.v10_2_srt_writer import balance_two_lines
 
 ROOT=Path(__file__).resolve().parents[1]/"schemas"
@@ -33,6 +34,8 @@ def validate_handoff(knowledge,assets,storyboard,timeline,catalog):
         raise ValueError("knowledge slug mismatch")
     if any("待核实" in reference for reference in knowledge["references"]):
         raise ValueError("unverified technical source")
+    if assets["mode"]=="enterprise":
+        assert_neutral(knowledge,assets["nodes"],storyboard,timeline["cues"])
     canvas=assets["canvas"]
     if (canvas["width"],canvas["height"]) not in ((1920,1080),(2560,1440),(3840,2160)):
         raise ValueError("canvas mismatch")

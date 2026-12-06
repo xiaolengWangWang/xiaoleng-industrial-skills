@@ -5,6 +5,7 @@ import tempfile
 from pathlib import Path
 from PIL import Image,ImageDraw
 from .assets import AssetCatalog
+from .branding import assert_neutral,background
 from .layout import Box,grid,poster_regions,topology
 from .fonts import draw_fitted
 
@@ -43,7 +44,7 @@ def _save(image,out):
         image.convert("RGB").save(staged,"PNG")
         os.link(staged,path)
 
-def render_poster(assets_root,out_png,knowledge,nodes,*,font_path,spec="16x9_4k"):
+def render_poster(assets_root,out_png,knowledge,nodes,*,font_path,spec="16x9_4k",mode="channel"):
     width,height=PRESETS[spec]
     title,subtitle,version,scope=(_text(knowledge[k]) for k in ("title","subtitle","version","scope"))
     points,refs=knowledge["points"],knowledge["references"]
@@ -53,8 +54,8 @@ def render_poster(assets_root,out_png,knowledge,nodes,*,font_path,spec="16x9_4k"
     nodes=normalize_nodes(nodes)
     regions=poster_regions(width,height)
     catalog=AssetCatalog(assets_root)
-    with Image.open(catalog.resolve_background()) as source:
-        im=source.convert("RGBA").resize((width,height),Image.Resampling.LANCZOS)
+    if mode=="enterprise":assert_neutral(knowledge,nodes)
+    im=background(catalog,(width,height),mode,image_mode="RGBA")
     draw=ImageDraw.Draw(im)
     def panel(b):
         draw.rounded_rectangle((b.x1,b.y1,b.x2,b.y2),radius=20,fill="#102039",outline="#38BDF8",width=3)
@@ -85,7 +86,9 @@ def render_poster(assets_root,out_png,knowledge,nodes,*,font_path,spec="16x9_4k"
     _save(im,out_png)
     return {"path":str(out_png),"size":(width,height),"spec":spec,"points_rendered":len(points),"references_rendered":len(refs)}
 
-def export_svg(out_svg,title,nodes,scope):
+def export_svg(out_svg,title,nodes,scope,*,mode="channel"):
+    if mode not in ("channel","enterprise"):raise ValueError("invalid mode")
+    if mode=="enterprise":assert_neutral(title,nodes,scope)
     title,scope=_text(title),_text(scope)
     nodes=normalize_nodes(nodes)
     boxes,links=topology(len(nodes))

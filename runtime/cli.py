@@ -48,9 +48,9 @@ def export_draft(job,out,assets_root=DEFAULT_ASSETS,*,font_path=None,poster=Fals
     if poster:
         for spec in ("16x9_4k","9x16_4k","1x1_card"):
             name=f"{spec}.png"
-            render_poster(assets_root,out/name,knowledge,assets["nodes"],font_path=font_path,spec=spec)
+            render_poster(assets_root,out/name,knowledge,assets["nodes"],font_path=font_path,spec=spec,mode=assets["mode"])
             artifacts[spec]=name
-        export_svg(out/"diagram.svg",knowledge["title"],assets["nodes"],knowledge["scope"])
+        export_svg(out/"diagram.svg",knowledge["title"],assets["nodes"],knowledge["scope"],mode=assets["mode"])
         artifacts["svg"]="diagram.svg"
     result={"contract":checked,"artifacts":artifacts,"status":"draft","delivery_mode":"silent_srt","release_eligible":False,
             "gates":{f"G{i:02d}":"NOT_RUN" for i in range(1,12)}}

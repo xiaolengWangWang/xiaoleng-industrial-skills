@@ -7,6 +7,7 @@ import threading
 from pathlib import Path
 from PIL import Image,ImageDraw
 from .assets import AssetCatalog
+from .branding import assert_neutral,background
 from .fonts import font_for,draw_fitted
 from .layout import Box,topology,assert_regions,assert_inside
 from .poster import normalize_nodes,STATES
@@ -39,8 +40,9 @@ class VideoRenderer:
     def prepare(self,*,title,episode_tag,nodes,subtitle,packet_label,mode="channel",mascot_id=None):
         if mode not in ("channel","enterprise"):
             raise ValueError("invalid mode")
-        if mode=="enterprise" and episode_tag:
-            raise ValueError("enterprise mode requires neutral empty episode tag")
+        if mode=="enterprise":
+            if episode_tag: raise ValueError("enterprise mode requires neutral empty episode tag")
+            assert_neutral(title,nodes,subtitle,packet_label)
         ns=normalize_nodes(nodes)
         cards,links=topology(len(ns))
         mascot=self.catalog.resolve_mascot(mode,mascot_id)
@@ -52,8 +54,7 @@ class VideoRenderer:
         if mascot: regions["mascot"]=Box(1738,867,1880,1062)
         assert_regions(self.width,self.height,{k:self.box(b) for k,b in regions.items()},gap=self.p(12))
         self.checked_static_layouts+=1
-        with Image.open(self.catalog.resolve_background()) as source:
-            base=source.convert("RGBA").resize((self.width,self.height),Image.Resampling.LANCZOS)
+        base=background(self.catalog,(self.width,self.height),mode,image_mode="RGBA")
         d=ImageDraw.Draw(base)
         def panel(b,color):
             b=self.box(b)
@@ -184,7 +185,7 @@ class VideoRenderer:
         path.parent.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(dir=path.parent) as td, tempfile.TemporaryFile() as err:
             staged=Path(td)/"clip.mp4"
-            cmd=["ffmpeg","-nostdin","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{self.width}x{self.height}","-r",str(self.fps),"-i","-","-an","-c:v","libx264","-pix_fmt","yuv420p","-preset","fast","-movflags","+faststart",str(staged)]
+            cmd=["ffmpeg","-nostdin","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{self.width}x{self.height}","-r",str(self.fps),"-i","-","-an","-c:v","libx264","-threads","4","-pix_fmt","yuv420p","-preset","fast","-movflags","+faststart",str(staged)]
             proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=err)
             expired=threading.Event()
             def terminate():

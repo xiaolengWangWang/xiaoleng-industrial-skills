@@ -60,7 +60,7 @@ def probe_mp4_g05(mp4_path: str, *, width: int, height: int, fps: int, duration_
             ad = float(audio[0]["duration"])
             if not math.isfinite(ad) or abs(ad-dur) > 1/fps + .01:
                 return {"status": "FAIL", "reason": "audio_duration"}
-        bd = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-v", "info", "-xerror", "-i", mp4_path,
+        bd = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-v", "info", "-xerror", "-threads", "4", "-i", mp4_path,
                              "-map", f"0:{v['index']}", "-map", "0:a?", "-vf", "blackdetect=d=0.20:pix_th=0.10:pic_th=0.98", "-f", "null", "-"],
                             capture_output=True, text=True, timeout=timeout_s)
         blacks = [line for line in bd.stderr.splitlines() if "black_start:" in line]

@@ -6,6 +6,9 @@ import json
 from pathlib import Path
 from .release import digest,GATES
 from .visual_verify import verify_decoded_frames
+from .contracts import validate
+from .branding import assert_neutral
+from .engine_v10_1.v10_1_tts import compile_tts_text
 from .engine_v10_1.v10_2_release_gate import probe_mp4_g05
 from .engine_v10_1.v10_2_srt_writer import balance_two_lines
 
@@ -49,12 +52,26 @@ def inspect_episode(root,manifest,*,timeout_s=180):
     hashes={k:digest(v) for k,v in paths.items()}
     if hashes!=manifest["hashes"]:raise ValueError("artifact hash mismatch")
     t=manifest["timeline"]; fps=manifest["fps"]; count=manifest["frames"]
+    validate("timeline",t)
+    job_info=manifest["job_reference"]
+    job_path=_safe(root,job_info["file"])
+    if job_path.stat().st_size>2*1024*1024 or digest(job_path)!=job_info["sha256"]:
+        raise ValueError("job evidence hash mismatch")
+    job=json.loads(job_path.read_text(encoding="utf-8"))
+    if job["timeline"]!=t or job["assets"]["mode"]!=manifest["mode"] or job["assets"]["canvas"]!={**manifest["canvas"],"fps":fps}:
+        raise ValueError("job/manifest mismatch")
+    if manifest["mode"]=="enterprise":
+        if job["assets"]["mascot"] is not None:raise ValueError("enterprise mascot forbidden")
+        assert_neutral(job["knowledge"],job["assets"]["nodes"],job["storyboard"],t["cues"])
+    for cue in t["cues"]:
+        if cue["end_s"]>t["duration_s"] or cue["tts"]!=compile_tts_text(cue["display"]):
+            raise ValueError("cue outside duration or TTS mismatch")
     if fps not in (24,30) or type(count) is not int or not 1<=count<=3600:raise ValueError("invalid frame specification")
     if t["delivery_mode"] not in ("silent_srt","muxed_audio") or not math.isfinite(t["duration_s"]) or abs(t["duration_s"]-count/fps)>1/fps:
         raise ValueError("invalid episode timeline")
     verify_srt(paths["display_srt"],t["cues"],"display")
     verify_srt(paths["tts_srt"],t["cues"],"tts")
-    raw=subprocess.run(["ffprobe","-v","error","-select_streams","v:0","-count_frames","-show_entries","stream=width,height,nb_read_frames","-of","json",str(paths["mp4"])],check=True,capture_output=True,text=True,timeout=timeout_s)
+    raw=subprocess.run(["ffprobe","-v","error","-threads","4","-select_streams","v:0","-count_frames","-show_entries","stream=width,height,nb_read_frames","-of","json",str(paths["mp4"])],check=True,capture_output=True,text=True,timeout=timeout_s)
     stream=json.loads(raw.stdout)["streams"][0]
     if int(stream["nb_read_frames"])!=count:raise ValueError("decoded frame count mismatch")
     width,height=stream["width"],stream["height"]
@@ -72,4 +89,4 @@ def inspect_episode(root,manifest,*,timeout_s=180):
     gates["G05"]={"status":g05["status"],"evidence":json.dumps(g05,sort_keys=True)}
     gates["G06"]={"status":"NOT_RUN","evidence":"hashes verified; human score and review pending"}
     return {"hashes":hashes,"gates":gates,"delivery_mode":t["delivery_mode"],"voice_authorized":False,
-            "decoded_frames":count,"visual_evidence":visual,"release_eligible":False,"word_alignment":"NOT_RUN"}
+            "decoded_frames":count,"mode":manifest["mode"],"job_sha256":job_info["sha256"],"visual_reference_sha256":reference_info["sha256"],"visual_evidence":visual,"release_eligible":False,"word_alignment":"NOT_RUN"}

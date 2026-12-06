@@ -37,7 +37,7 @@ def verify_decoded_frames(mp4,reference,count,*,timeout_s=180):
     # Decode no more than count+1 frames; the extra frame detects unexpected tails.
     # A temporary file bounds memory use; no pipe stderr deadlock.
     with tempfile.TemporaryFile() as decoded:
-        subprocess.run(["ffmpeg","-nostdin","-v","error","-xerror","-i",str(mp4),"-map","0:v:0",
+        subprocess.run(["ffmpeg","-nostdin","-v","error","-xerror","-threads","4","-i",str(mp4),"-map","0:v:0",
                         "-an","-vf",f"scale={WIDTH}:{HEIGHT}:flags=area,format=gray",
                         "-fps_mode","passthrough","-frames:v",str(count+1),"-f","rawvideo","-pix_fmt","gray","-"],
                         stdout=decoded,stderr=subprocess.PIPE,check=True,timeout=timeout_s)
