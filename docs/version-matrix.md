@@ -6,13 +6,13 @@
 
 | 模块 | Skill | 声明的 Engine |
 |---|---|---|
-| xiaoleng-industrial-assets | 10.4.0 | 10.0.4 |
-| xiaoleng-industrial-audio | 10.4.1 | 10.0.4 |
+| xiaoleng-industrial-assets | 10.5.2 | 10.0.4 |
+| xiaoleng-industrial-audio | 10.5.0 | 10.0.4 |
 | xiaoleng-industrial-knowledge | 10.4.0 | 10.0.3 |
-| xiaoleng-industrial-poster | 10.4.0 | 10.0.3 |
-| xiaoleng-industrial-quality | 10.4.1 | 10.0.4 |
-| xiaoleng-industrial-render | 10.4.1 | 10.0.4 |
-| xiaoleng-industrial-video | 10.4.0 | 10.0.3 |
+| xiaoleng-industrial-poster | 10.5.0 | 10.0.4 |
+| xiaoleng-industrial-quality | 10.5.0 | 10.0.4 |
+| xiaoleng-industrial-render | 10.5.0 | 10.0.4 |
+| xiaoleng-industrial-video | 10.5.0 | 10.0.4 |
 
 ## 版本归档
 
