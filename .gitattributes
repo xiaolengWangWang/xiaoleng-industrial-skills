@@ -15,3 +15,6 @@ imports/engine-v10.2.0/** -text
 
 # Preserve the delivered bytes of the Engine V10.3.0 source archive.
 imports/engine-v10.3.0/** -text
+
+# Preserve the delivered bytes of the Engine V10.4.0 source archive.
+imports/engine-v10.4.0/** -text
