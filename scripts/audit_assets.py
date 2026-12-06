@@ -101,17 +101,14 @@ def audit(root=ROOT):
         if target_path is None or target in aliases or digests[device_paths[ident]] != digests[target_path]:
             raise ValueError(f'Invalid device alias: {ident} → {target}')
 
-    # Quarantine is a separate inventory. A corrected production identity can
-    # reuse a historical image without making its old path selectable.
-    published_hashes = set()
+    hashes = set()
     alias_paths = {device_paths[ident] for ident in aliases}
-    for path, kind in files.items():
+    for path, digest in digests.items():
         if path in alias_paths:
             continue
-        key = (kind == 'quarantine', digests[path])
-        if key in published_hashes:
+        if digest in hashes:
             raise ValueError(f'Undeclared duplicate asset: {path}')
-        published_hashes.add(key)
+        hashes.add(digest)
 
     return {
         'originals': len(originals), 'files': len(files), 'unique': len(set(digests.values())),

@@ -28,14 +28,14 @@ class TestSkills(unittest.TestCase):
 class TestAssets(unittest.TestCase):
     def test_provenance_and_catalog(self):
         out = audit()
-        self.assertEqual(out['originals'], 66)
-        self.assertEqual(out['files'], 66)
+        self.assertEqual(out['originals'], 64)
+        self.assertEqual(out['files'], 64)
         self.assertEqual(out['unique'], 61)
         self.assertEqual(out['device'], 47)
         self.assertEqual(out['hd_1024'], 26)
         self.assertEqual(out['legacy'], 21)
         self.assertEqual(out['character'], 12)
-        self.assertEqual(out['quarantine'], 6)
+        self.assertEqual(out['quarantine'], 4)
         self.assertEqual(out['aliases'], 3)
 
     def test_production_images_match_the_v1052_archive(self):

@@ -11,7 +11,9 @@
 
 生产选图以设备 `availability_status=available` 或有效的人物记录为准。待复核历史素材位于 `quarantine/`，工程入口按正式路径解析。设备图为示意，厂商认证需以实际来源为准。
 
-V10.5.2 正式目录有 47 个设备 ID、12 张 `640×880` 透明立绘、1 张背景，以及 6 个历史待复核文件。设备图中 26 张是 `1024×1024` 透明 PNG，其余 21 张按 `legacy` 分级。注册表的 `alias_of` 显式标记 3 个与主 ID 共用相同字节的兼容设备 ID。
+V10.5.2 正式目录有 47 个设备 ID、12 张 `640×880` 透明立绘、1 张背景，以及 4 个历史待复核文件。设备图中 26 张是 `1024×1024` 透明 PNG，其余 21 张按 `legacy` 分级。注册表的 `alias_of` 显式标记 3 个与主 ID 共用相同字节的兼容设备 ID。
+
+待复核区旧名 `filter.png` 和 `gateway.png` 的图片内容分别保存在正式库的温度计和热量表文件中。[温度计](../xiaoleng-industrial-assets/assets/devices/thermometer.png) · [热量表](../xiaoleng-industrial-assets/assets/devices/heat_meter.png)
 
 ## 变更与复核
 
