@@ -1,42 +1,23 @@
-# Xiaoleng Industrial Skills
+# 小冷工业技术 Skill
 
-A modular skill collection for industrial technology education and video production.
+用于工业技术科普和视频制作。七个 Skill 覆盖技术核查、脚本与分镜、素材、字幕与配音、海报，以及成片质量验收。
 
-## Modules
+## 从这里开始
 
-- `xiaoleng-industrial-video/` — production workflow and overall standards
-- `xiaoleng-industrial-knowledge/` — industrial protocol knowledge and technical checks
-- `xiaoleng-industrial-render/` — storyboards, animation and rendering guidance
-- `xiaoleng-industrial-assets/` — character and industrial equipment assets
-- `xiaoleng-industrial-poster/` — poster and SVG diagram specifications
-- `xiaoleng-industrial-audio/` — narration and subtitle workflow
-- `xiaoleng-industrial-quality/` — quality checks and acceptance criteria
+- 第一次使用仓库，或需要还原本地渲染环境。[快速开始](docs/quickstart.md)
+- 查模块职责、数据流和 Engine 交付边界。[工程文档](docs/README.md)
+- 提交仓库变更、复测引擎或验收成片。[验证与发布](docs/verification.md)
 
-## Source package
+## 现行模块
 
-仓库根目录保留七个现行 Skill 及各自的版本声明。历史版本按来源归档。
+| 模块 | 工程职责 |
+| --- | --- |
+| [video](xiaoleng-industrial-video/SKILL.md) | 总控、输出模式与任务编排 |
+| [knowledge](xiaoleng-industrial-knowledge/SKILL.md) | 工业协议核查、知识对象与技术依据 |
+| [assets](xiaoleng-industrial-assets/SKILL.md) | 设备、人物与背景选型 |
+| [render](xiaoleng-industrial-render/SKILL.md) | 分镜规格、动画模板与渲染方案 |
+| [audio](xiaoleng-industrial-audio/SKILL.md) | 字幕、时间轴与配音 |
+| [poster](xiaoleng-industrial-poster/SKILL.md) | 知识海报与 SVG 原理图 |
+| [quality](xiaoleng-industrial-quality/SKILL.md) | 质量门禁、证据与发布评审 |
 
-- [V10.3.5 完整归档和运行包还原](imports/v10.3.5/README.md)
-- [V10.3.4 部分归档](imports/v10.3.4/README.md)
-
-## 整理版：1.0.0
-
-保留七个独立 Skill 目录。人物、设备、背景和待复核素材分开放置。使用素材前以注册表状态为准，缺图不使用其它设备替代。
-
-- [仓库结构](docs/architecture.md)
-- [版本矩阵](docs/version-matrix.md)
-- [素材索引与核对](docs/asset-audit.md)
-- [Engine 交付边界](docs/engine-boundary.md)
-
-在 macOS 或 Linux 上用 Python 3.11 运行仓库检查：
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-python -m pip install -r requirements-dev.txt
-python scripts/validate_skills.py
-python scripts/audit_assets.py
-python -m unittest discover -s tests -v
-```
-
-这些检查不渲染视频、不生成配音，也不代表成片通过质量验收。
+各 Skill 的声明版本以版本矩阵为准。V10.3.5 完整运行版和 V10.3.4 部分导入记录按原始版本保存在 `imports/`。[版本矩阵与归档](docs/version-matrix.md)

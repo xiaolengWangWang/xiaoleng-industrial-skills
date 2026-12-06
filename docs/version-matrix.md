@@ -1,6 +1,8 @@
-# 版本矩阵
+# 版本矩阵与归档
 
-整理版号只用于仓库结构，不改变各 Skill/Engine 版本。机器检查以 [JSON](version-matrix.json) 为准。
+仓库整理版号见 `BUNDLE_VERSION.txt`。Skill 版本描述模块规范，Engine 版本描述该模块声明的本地运行版本。机器检查读取版本矩阵 JSON。[仓库整理版号](../BUNDLE_VERSION.txt) · [版本矩阵 JSON](version-matrix.json)
+
+## 主线模块
 
 | 模块 | Skill | 声明的 Engine |
 |---|---|---|
@@ -11,3 +13,12 @@
 | xiaoleng-industrial-quality | 10.4.1 | 10.0.4 |
 | xiaoleng-industrial-render | 10.4.1 | 10.0.4 |
 | xiaoleng-industrial-video | 10.4.0 | 10.0.3 |
+
+## 历史归档
+
+| 版本 | 已归档范围 |
+| --- | --- |
+| V10.3.5 / Engine V10.0.4 | 七个完整模块，113 个来源文件，可还原 106 个运行文件。[完整归档](../imports/v10.3.5/README.md) |
+| V10.3.4 部分导入 | 已归档海报包，来源清单保留其他模块的预期摘要。[部分归档](../imports/v10.3.4/README.md) |
+
+仓库结构与归档的变更见[整理记录](../CHANGELOG.md)。
