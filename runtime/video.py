@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image,ImageDraw
 from .assets import AssetCatalog
 from .branding import assert_neutral,background
-from .fonts import font_for,draw_fitted
+from .fonts import font_for,draw_fitted,fit_text
 from .layout import Box,topology,assert_regions,assert_inside
 from .poster import normalize_nodes,STATES
 from .engine_v10_1.v10_2_srt_writer import balance_two_lines
@@ -45,6 +45,13 @@ class VideoRenderer:
             assert_neutral(title,nodes,subtitle,packet_label)
         ns=normalize_nodes(nodes)
         cards,links=topology(len(ns))
+        # A sparse topology must leave visible space for communication, not
+        # stretch two tiny devices across nearly full-width panels.
+        if len(ns)==1:
+            cards=[Box(700,190,1220,655)]
+        elif len(ns)==2:
+            cards=[Box(250,190,770,655),Box(1150,190,1670,655)]
+        links=[(a.x2+12,b.x1-12,a.cy) for a,b in zip(cards,cards[1:])]
         mascot=self.catalog.resolve_mascot(mode,mascot_id)
         sub=Box(110,865,1685 if mascot else 1810,1050)
         regions={"title":Box(100,20,1530 if episode_tag else 1820,110),
@@ -59,15 +66,24 @@ class VideoRenderer:
         def panel(b,color):
             b=self.box(b)
             d.rounded_rectangle((b.x1,b.y1,b.x2,b.y2),radius=self.p(12),fill="#102039",outline=color,width=self.p(2))
+        def centered(text,b,preferred,minimum,fill="#F0F8FF"):
+            b=self.box(b)
+            font,lines,lh=fit_text(d,text,b,self.font_path,self.p(preferred),self.p(minimum))
+            y=b.cy-len(lines)*lh//2
+            for line in lines:
+                x=b.cx-d.textlength(line,font=font)/2
+                d.text((x,y),line,font=font,fill=fill,anchor="lt")
+                y+=lh
         panel(Box(100,20,1530 if episode_tag else 1820,110),"#06B6D4")
-        draw_fitted(d,title,self.box(Box(120,32,1510 if episode_tag else 1800,100)),self.font_path,self.p(36),self.p(20))
+        centered(title,Box(120,32,1510 if episode_tag else 1800,100),42,20)
         if episode_tag:
             panel(Box(1550,20,1820,110),"#F59E0B")
             draw_fitted(d,episode_tag,self.box(Box(1560,32,1810,100)),self.font_path,self.p(22),self.p(14))
         for n,b in zip(ns,cards):
             panel(b,STATES[n["state"]])
             draw_fitted(d,n["state"].upper(),self.box(Box(b.x1+8,b.y1+12,b.x2-8,b.y1+55)),self.font_path,self.p(19),self.p(12),STATES[n["state"]])
-            size=self.p(min(b.width-20,210))
+            device_box=Box(b.x1+12,b.y1+60,b.x2-12,b.y2-85)
+            size=self.p(min(device_box.width,device_box.height,300))
             info=self.catalog.resolve_device(n["device_id"],size)
             with Image.open(info["path"]) as source:
                 dev=source.convert("RGBA")
@@ -75,17 +91,25 @@ class VideoRenderer:
                     from PIL import ImageEnhance
                     dev=ImageEnhance.Color(dev).enhance(.15)
                     dev.putalpha(dev.getchannel("A").point(lambda v:round(v*.65)))
+                # Crop only transparent padding of verified HD images. Keep
+                # legacy assets under their existing no-upscale guard.
+                if info["resolution_tier"]=="hd_1024":
+                    bounds=dev.getchannel("A").getbbox()
+                    if bounds is None: raise ValueError("empty device alpha")
+                    dev=dev.crop(bounds)
                 dev.thumbnail((info["render_px"],info["render_px"]),Image.Resampling.LANCZOS)
-                x,y=self.p(b.cx)-dev.width//2,self.p(b.cy)-dev.height//2
-                assert_inside(Box(x,y,x+dev.width,y+dev.height),self.box(Box(b.x1+8,b.y1+60,b.x2-8,b.y2-85)),"device")
+                x,y=self.p(device_box.cx)-dev.width//2,self.p(device_box.cy)-dev.height//2
+                assert_inside(Box(x,y,x+dev.width,y+dev.height),self.box(device_box),"device")
                 base.alpha_composite(dev,(x,y))
-            draw_fitted(d,n["label"],self.box(Box(b.x1+8,b.y2-80,b.x2-8,b.y2-10)),self.font_path,self.p(26),self.p(13))
+            centered(n["label"],Box(b.x1+8,b.y2-80,b.x2-8,b.y2-10),32,13)
         for i,(x1,x2,y) in enumerate(links):
             active=all(n["state"] not in ("offline","fault") for n in ns[i:i+2])
-            d.line((self.p(x1),self.p(y),self.p(x2),self.p(y)),fill="#06B6D4" if active else "#475569",width=self.p(3))
+            d.line((self.p(x1),self.p(y),self.p(x2),self.p(y)),fill="#06B6D4" if active else "#475569",width=self.p(4))
+            if active and any(n["state"]=="comm" for n in ns[i:i+2]):
+                d.polygon([(self.p(x2),self.p(y)),(self.p(x2-12),self.p(y-7)),(self.p(x2-12),self.p(y+7))],fill="#06B6D4")
         if packet_label:
             panel(Box(110,685,1810,765),"#F59E0B")
-            draw_fitted(d,packet_label,self.box(Box(130,695,1790,755)),self.font_path,self.p(26),self.p(15))
+            centered(packet_label,Box(130,695,1790,755),34,15)
         panel(sub,"#38BDF8")
         # Render at most two protected lines. Reject rather than silently cut text.
         lines=balance_two_lines(subtitle).splitlines() if subtitle.strip() else []
