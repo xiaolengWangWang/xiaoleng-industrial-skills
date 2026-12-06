@@ -1,0 +1,40 @@
+{
+  "video_sha256": "",
+  "srt_sha256": "",
+  "reviewer": "",
+  "review_date": "",
+  "technical_sources": "",
+  "speech_alignment_evidence": "",
+  "criteria": {
+    "technical_accuracy": {
+      "score": null,
+      "evidence": ""
+    },
+    "cover_brand": {
+      "score": null,
+      "evidence": ""
+    },
+    "body_visual": {
+      "score": null,
+      "evidence": ""
+    },
+    "animation": {
+      "score": null,
+      "evidence": ""
+    },
+    "subtitle": {
+      "score": null,
+      "evidence": ""
+    },
+    "video_encoding": {
+      "score": null,
+      "evidence": ""
+    },
+    "audio": {
+      "score": null,
+      "evidence": ""
+    }
+  }
+}
+
+V10.3.5 required gates: G01–G11; each has status PASS/FAIL/NOT_RUN and evidence. Missing native_render_proven, all_frames_layout_proven, word_alignment_proven blocks release.

@@ -1,0 +1,9 @@
+{
+  "slug": "modbus_data_areas_v10_3_2",
+  "title": "Modbus 四大逻辑数据区",
+  "subtitle": "位宽 · 读写权限 · 常用功能码",
+  "version": "10.3.2",
+  "scope": "逻辑数据区，非强制物理内存分区。功能码采用十进制；地址映射以设备手册为准。",
+  "points": ["0x 线圈：1 bit，可读写；常用 FC01 / FC05 / FC15。", "1x 离散输入：1 bit，只读；FC02。", "3x 输入寄存器：16 bit，只读；FC04。", "4x 保持寄存器：16 bit，可读写；常用 FC03 / FC06 / FC16。"],
+  "references": ["Modbus Application Protocol Specification V1.1b3, §4.3, §6", "https://www.modbus.org/docs/Modbus_Application_Protocol_V1_1b3.pdf"]
+}

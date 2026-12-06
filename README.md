@@ -14,9 +14,10 @@ A modular skill collection for industrial technology education and video product
 
 ## Source package
 
-Imported from `xiaoleng-industrial-skills-v10.zip`. Original module files and their
-individual version declarations are preserved. The repository import does not claim
-that every production engine or automated quality gate is included or verified.
+仓库根目录保留七个现行 Skill 及各自的版本声明。历史版本按来源归档。
+
+- [V10.3.5 完整归档和运行包还原](imports/v10.3.5/README.md)
+- [V10.3.4 部分归档](imports/v10.3.4/README.md)
 
 ## 整理版：1.0.0
 

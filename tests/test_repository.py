@@ -1,6 +1,8 @@
 import csv
 from pathlib import Path
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -44,3 +46,8 @@ class TestAssets(unittest.TestCase):
                 writer.writerows(rows)
             with self.assertRaisesRegex(ValueError, 'Invalid devices asset'):
                 audit(root)
+
+class TestArchivedBundle(unittest.TestCase):
+    def test_v1035_archive_checksums(self):
+        script = ROOT / "imports" / "v10.3.5" / "assemble-runtime.py"
+        subprocess.run([sys.executable, str(script), "--check"], check=True)
