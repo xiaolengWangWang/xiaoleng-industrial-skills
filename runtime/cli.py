@@ -70,10 +70,19 @@ def main():
     d.add_argument("--assets-root",type=Path,default=DEFAULT_ASSETS)
     d.add_argument("--font",type=Path)
     d.add_argument("--poster",action="store_true")
+    e=sub.add_parser("episode")
+    e.add_argument("input",type=Path)
+    e.add_argument("--out",type=Path,required=True)
+    e.add_argument("--assets-root",type=Path,default=DEFAULT_ASSETS)
+    e.add_argument("--font",type=Path,required=True)
+    e.add_argument("--wav",type=Path,action="append",help="one local PCM16/48kHz mono WAV per shot, in order")
     args=parser.parse_args()
     data=load(args.input)
     if args.command=="validate":
         result=checked_inputs(data,AssetCatalog(args.assets_root)) if args.kind=="job" else {"status":"validated","kind":args.kind} if validate(args.kind,data) is data else None
+    elif args.command=="episode":
+        from .episode import render_episode
+        result=render_episode(data,args.out,args.assets_root,font_path=args.font,wavs=args.wav)
     else:
         result=export_draft(data,args.out,args.assets_root,font_path=args.font,poster=args.poster)
     print(json.dumps(result,ensure_ascii=False,indent=2))

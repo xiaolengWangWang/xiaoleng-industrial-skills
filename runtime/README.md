@@ -16,3 +16,9 @@ G05 mock 仅测试错误处理；实际媒体验证、音频、海报、布局�
 - `scripts/audit_archives.py`：历史清单检查。原始缺失归档仍明确记录。
 
 实际媒体、字体、全片视觉、跨平台和运行级 CI 尚未验收。当前修复提交使用 [skip ci]，不降低正式发布门禁。
+
+## 整集草稿入口（待 CI）
+
+`python -m runtime.cli episode examples/modbus_fc03_draft.json --font /path/to/font.ttc --out ./episode`
+
+可按分镜顺序重复指定 `--wav /path/to/cue.wav`。音频输入要求 48kHz 单声道 PCM16；由实际样本数重建逐句时间轴，超节奏范围或异常声音拒绝。没有音频时标记 silent_srt；有音轨也仅为草稿，声音来源授权、实际语义及逐词对齐尚须人工证据。当前仍限制一镜一句、1–8 节点单排拓扑。

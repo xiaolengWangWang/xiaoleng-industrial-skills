@@ -66,8 +66,9 @@ class VideoRenderer:
                 dev.thumbnail((info["render_px"],info["render_px"]),Image.Resampling.LANCZOS)
                 base.alpha_composite(dev,(self.p(b.cx)-dev.width//2,self.p(b.cy)-dev.height//2))
             draw_fitted(d,n["label"],self.box(Box(b.x1+8,b.y2-80,b.x2-8,b.y2-10)),self.font_path,self.p(26),self.p(13))
-        for x1,x2,y in links:
-            d.line((self.p(x1),self.p(y),self.p(x2),self.p(y)),fill="#06B6D4",width=self.p(3))
+        for i,(x1,x2,y) in enumerate(links):
+            active=all(n["state"] not in ("offline","fault") for n in ns[i:i+2])
+            d.line((self.p(x1),self.p(y),self.p(x2),self.p(y)),fill="#06B6D4" if active else "#475569",width=self.p(3))
         if packet_label:
             panel(Box(110,685,1810,765),"#F59E0B")
             draw_fitted(d,packet_label,self.box(Box(130,695,1790,755)),self.font_path,self.p(26),self.p(15))
@@ -75,7 +76,7 @@ class VideoRenderer:
         sub=Box(110,865,1685 if mascot else 1810,1050)
         panel(sub,"#38BDF8")
         # Render at most two protected lines. Reject rather than silently cut text.
-        lines=balance_two_lines(subtitle).splitlines()
+        lines=balance_two_lines(subtitle).splitlines() if subtitle.strip() else []
         if len(lines)>2:
             raise ValueError("subtitle exceeds two lines")
         import re
@@ -127,8 +128,13 @@ class VideoRenderer:
                 continue
             x=self.p(x1+(x2-x1)*progress)
             r=max(1,self.p(6))
-            color=tuple(round(a+(b-a)*alpha) for a,b in zip((6,182,212),(245,158,11)))+(255,)
-            d.ellipse((x-r,self.p(y)-r,x+r,self.p(y)+r),fill=color)
+            if alpha>0:
+                # Blend a bounded local patch, rather than drawing an opaque dot at alpha=0.
+                bounds=(x-r,self.p(y)-r,x+r+1,self.p(y)+r+1)
+                original=frame.crop(bounds)
+                colored=original.copy()
+                ImageDraw.Draw(colored).ellipse((0,0,2*r,2*r),fill="#F59E0B")
+                frame.paste(Image.blend(original,colored,alpha),bounds[:2])
         return frame.convert("RGB")
 
     def render_frame(self,out_png,**kwargs):
@@ -147,6 +153,11 @@ class VideoRenderer:
         if count<1:
             raise ValueError("clip shorter than one frame")
         prepared=self.prepare(**kwargs)
+        return self.encode_frames(out_mp4,count,lambda i:self.frame(prepared,i/self.fps),timeout_s=timeout_s)
+
+    def encode_frames(self,out_mp4,count,frame_at,*,timeout_s=300):
+        if type(count) is not int or not 1<=count<=MAX_CLIP_SECONDS*self.fps or not math.isfinite(timeout_s) or not 0<timeout_s<=900:
+            raise ValueError("invalid frame count or timeout")
         path=Path(out_mp4)
         if path.exists() or path.is_symlink():
             raise FileExistsError(path)
@@ -163,7 +174,10 @@ class VideoRenderer:
             timer.start()
             try:
                 for index in range(count):
-                    proc.stdin.write(self.frame(prepared,index/self.fps).tobytes())
+                    image=frame_at(index)
+                    if image.mode!="RGB" or image.size!=(self.width,self.height):
+                        raise ValueError("invalid source frame")
+                    proc.stdin.write(image.tobytes())
                 proc.stdin.close()
                 if proc.wait()!=0 or expired.is_set():
                     err.seek(0,os.SEEK_END)
