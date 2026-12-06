@@ -15,7 +15,13 @@ class TestVisualEvidence(unittest.TestCase):
     def test_subtitle_region(self):
         original=bytes(FRAME_BYTES)
         changed=bytearray(original)
-        changed[43*96:]=bytes([50])*(11*96)
+        changed[43*96*3:]=bytes([50])*(11*96*3)
         mean,subtitle,ratio=compare_frame(original,changed)
         self.assertEqual(subtitle,50)
         self.assertGreater(ratio,.05)
+
+    def test_equal_luminance_color_corruption(self):
+        red=Image.new("RGB",(96,54),(255,0,0))
+        green=Image.new("RGB",(96,54),(0,130,0))
+        self.assertEqual(red.convert("L").tobytes(),green.convert("L").tobytes())
+        self.assertEqual(compare_frame(frame_reference(red),frame_reference(green)),(255,255,1))

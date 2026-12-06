@@ -14,7 +14,7 @@ from .layout import Box
 from .audio import mux_audio
 from .narration import assemble_cues,build_measured_job
 from .release import digest
-from .visual_verify import frame_reference,verify_decoded_frames
+from .visual_verify import frame_reference,verify_decoded_frames,REFERENCE_FORMAT
 from .engine_v10_1.v10_1_tts import ShotTiming,compile_tts_text
 from .engine_v10_1.v10_2_srt_writer import export_dual_srt
 
@@ -98,7 +98,7 @@ def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
             audio=assemble_cues(t,wavs,voice)
         else:
             audio=None
-        reference=stage/"frames.luma"
+        reference=stage/"frames.rgb"
         with reference.open("xb") as stream:
             def checked_frame(i):
                 image=frame_at(i)
@@ -121,7 +121,7 @@ def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
         job_path=stage/"job.json"
         job_path.write_text(json.dumps(job,ensure_ascii=False,sort_keys=True,indent=2)+"\n",encoding="utf-8")
         report={"status":"draft","mode":a["mode"],"job_reference":{"file":job_path.name,"sha256":digest(job_path)},"branding_evidence":{"mode":a["mode"],"channel_mascot":mascot,"background":"neutral_generated" if a["mode"]=="enterprise" else "registered","visual_review":"NOT_RUN"},"release_eligible":False,"delivery_mode":t["delivery_mode"],"frames":count,"fps":fps,
-                "timeline":t,"canvas":{"width":renderer.width,"height":renderer.height},"visual_reference":{"file":reference.name,"sha256":digest(reference)},"visual_evidence":visual,"artifacts":{name:path.name for name,path in paths.items()},"hashes":{name:digest(path) for name,path in paths.items()},
+                "timeline":t,"canvas":{"width":renderer.width,"height":renderer.height},"visual_reference":{"file":reference.name,"sha256":digest(reference),"format":REFERENCE_FORMAT},"visual_evidence":visual,"artifacts":{name:path.name for name,path in paths.items()},"hashes":{name:digest(path) for name,path in paths.items()},
                 "gates":{f"G{i:02d}":("PASS" if i==5 else "NOT_RUN") for i in range(1,12)},"media":media,
                 "audio_evidence":audio,"geometry_evidence":geometry,"voice_authorized":False,"word_alignment":"NOT_RUN"}
         (stage/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

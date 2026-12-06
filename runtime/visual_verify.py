@@ -1,6 +1,6 @@
 """Bounded all-frame decoded comparison against the actual encoder input.
 
-This is a coarse luminance fidelity check, not OCR, semantic validation, or
+This is a coarse RGB fidelity check, not OCR, semantic validation, or
 proof that a reviewer saw the correct engineering content.
 """
 import subprocess
@@ -9,7 +9,8 @@ from pathlib import Path
 from PIL import Image
 
 WIDTH,HEIGHT=96,54
-FRAME_BYTES=WIDTH*HEIGHT
+FRAME_BYTES=WIDTH*HEIGHT*3
+REFERENCE_FORMAT="rgb24-96x54-v1"
 MAX_FRAMES=3600
 MAX_MEAN=8.0
 MAX_SUBTITLE_MEAN=10.0
@@ -18,15 +19,17 @@ MAX_LARGE_ERROR_RATIO=.05
 def frame_reference(image):
     if image.mode!="RGB":
         raise ValueError("RGB encoder input required")
-    return image.resize((WIDTH,HEIGHT),Image.Resampling.BOX).convert("L").tobytes()
+    return image.resize((WIDTH,HEIGHT),Image.Resampling.BOX).tobytes()
 
 def compare_frame(expected,actual):
     if len(expected)!=FRAME_BYTES or len(actual)!=FRAME_BYTES:
         raise ValueError("invalid reference frame size")
-    differences=[abs(a-b) for a,b in zip(expected,actual)]
+    # Worst channel per pixel: equal luminance does not imply equal state color.
+    differences=[max(abs(expected[i]-actual[i]),abs(expected[i+1]-actual[i+1]),abs(expected[i+2]-actual[i+2]))
+                 for i in range(0,FRAME_BYTES,3)]
     subtitle=differences[43*WIDTH:]
-    return (sum(differences)/FRAME_BYTES,sum(subtitle)/len(subtitle),
-            sum(d>40 for d in differences)/FRAME_BYTES)
+    return (sum(differences)/(WIDTH*HEIGHT),sum(subtitle)/len(subtitle),
+            sum(d>40 for d in differences)/(WIDTH*HEIGHT))
 
 def verify_decoded_frames(mp4,reference,count,*,timeout_s=180):
     if type(count) is not int or not 1<=count<=MAX_FRAMES:
@@ -38,8 +41,8 @@ def verify_decoded_frames(mp4,reference,count,*,timeout_s=180):
     # A temporary file bounds memory use; no pipe stderr deadlock.
     with tempfile.TemporaryFile() as decoded:
         subprocess.run(["ffmpeg","-nostdin","-v","error","-xerror","-threads","4","-i",str(mp4),"-map","0:v:0",
-                        "-an","-vf",f"scale={WIDTH}:{HEIGHT}:flags=area,format=gray",
-                        "-fps_mode","passthrough","-frames:v",str(count+1),"-f","rawvideo","-pix_fmt","gray","-"],
+                        "-an","-vf",f"scale={WIDTH}:{HEIGHT}:flags=area,format=rgb24",
+                        "-fps_mode","passthrough","-frames:v",str(count+1),"-f","rawvideo","-pix_fmt","rgb24","-"],
                         stdout=decoded,stderr=subprocess.PIPE,check=True,timeout=timeout_s)
         if decoded.tell()!=count*FRAME_BYTES:
             raise ValueError("decoded frame count differs from reference")
@@ -52,6 +55,6 @@ def verify_decoded_frames(mp4,reference,count,*,timeout_s=180):
                 if errors[0]>MAX_MEAN or errors[1]>MAX_SUBTITLE_MEAN or errors[2]>MAX_LARGE_ERROR_RATIO:
                     raise ValueError(f"decoded visual mismatch at frame {i}: {errors}")
     return {"status":"PASS","frames_compared":count,"sample_size":[WIDTH,HEIGHT],
-            "max_mean_luma_error":round(worst[0],4),"max_subtitle_region_mean_error":round(worst[1],4),
+            "max_mean_rgb_error":round(worst[0],4),"max_subtitle_region_mean_error":round(worst[1],4),
             "max_large_error_ratio":round(worst[2],6),
-            "method":"all-frame downsampled luma fidelity; not OCR or human acceptance"}
+            "method":"all-frame downsampled RGB fidelity; not OCR or human acceptance"}

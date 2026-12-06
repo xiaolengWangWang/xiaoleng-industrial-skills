@@ -68,10 +68,10 @@ class TestEpisode(unittest.TestCase):
             self.assertEqual(verified["decoded_frames"],750)
             self.assertEqual(verified["visual_evidence"]["frames_compared"],750)
             self.assertEqual(verified["visual_evidence"]["status"],"PASS")
-            reference=root/"episode/frames.luma"
+            reference=root/"episode/frames.rgb"
             self.assertTrue(reference.is_file())
             with reference.open("r+b") as f:
-                f.write(b"\xff"*5184)
+                f.write(b"\xff"*15552)
             with self.assertRaisesRegex(ValueError,"visual reference hash mismatch"):
                 inspect_episode(root/"episode",report)
             self.assertEqual(verified["gates"]["G03"]["status"],"PASS")

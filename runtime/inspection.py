@@ -5,7 +5,7 @@ import subprocess
 import json
 from pathlib import Path
 from .release import digest,GATES
-from .visual_verify import verify_decoded_frames
+from .visual_verify import verify_decoded_frames,REFERENCE_FORMAT
 from .contracts import validate
 from .branding import assert_neutral
 from .engine_v10_1.v10_1_tts import compile_tts_text
@@ -79,6 +79,8 @@ def inspect_episode(root,manifest,*,timeout_s=180):
     if manifest.get("canvas")!={"width":width,"height":height}:
         raise ValueError("decoded dimensions differ from expected canvas")
     reference_info=manifest["visual_reference"]
+    if reference_info.get("format")!=REFERENCE_FORMAT:
+        raise ValueError("legacy or unsupported visual reference; regenerate draft with RGB verification")
     reference=_safe(root,reference_info["file"])
     if digest(reference)!=reference_info["sha256"]:
         raise ValueError("visual reference hash mismatch")

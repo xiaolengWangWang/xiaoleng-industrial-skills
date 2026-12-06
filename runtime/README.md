@@ -49,3 +49,7 @@ CI 新增两部 25 秒、750 帧的原生 2560×1440 / 3840×2160 无声整集�
 `python -m runtime.cli review-packet ./episode --packet review-packet.json --signature review-packet.sig --reviewer-key /trusted/reviewer-public.pem --evidence-dir ./evidence`
 
 证据包 schema_version=1.0，包含 manifest_sha256、review（review.schema.json）、evidence（证据文件名→SHA256）、voice_authorized（布尔）、voice_authorization_evidence（文件名）。门禁和评分 evidence、technical_sources、speech_alignment_evidence 均引用 evidence 目录内文件名。由受信任审核者在离线环境用 Ed25519 私钥签署完整 JSON 字节：`openssl pkeyutl -sign -inkey reviewer-private.pem -rawin -in review-packet.json -out review-packet.sig`。公钥须来自操作者可信配置，不接受由证据包自带的公钥。验证重新解码成片、检查双 SRT、画面参考、manifest 及证据哈希、签名、十一门禁与七项分数，独立测量最终有声音轨，完整 4K 评审要求 3840×2160。签名只能证明受信任审核者对证据包签字，不能证明人工结论为真；输出仅为证据包完整性和阻塞项，绝不自动发布。实际 G07 高清素材、G10 真实逐词对齐、G11 完整系列及人工现场验证仍须真实证据。
+
+## 视觉缺陷修复
+
+等亮度异色帧在旧版灰度比较中不可区分（RGB 255,0,0 与 0,130,0 的灰度均为 76）。当前改为 96×54 RGB24 参考，按像素最大通道误差比较，保留原有阈值，并加入实际编码色彩替换反例。旧 frames.luma 草稿需重新生成；不将旧灰度证据冒充色彩验收。参考仍为降采样，不能替代逐字 OCR 或人工视觉审阅。历史归档不变。

@@ -10,7 +10,8 @@ from runtime.cli import load,DEFAULT_ASSETS
 from runtime.episode import render_episode
 from runtime.inspection import inspect_episode
 from runtime.engine_v10_1.v10_2_release_gate import probe_mp4_g05
-from runtime.visual_verify import verify_decoded_frames,FRAME_BYTES
+from runtime.visual_verify import verify_decoded_frames,FRAME_BYTES,frame_reference
+from PIL import Image
 from runtime.branding import assert_neutral,background
 from runtime.contracts import validate_handoff
 from runtime.assets import AssetCatalog
@@ -54,9 +55,14 @@ class TestMediaInjection(unittest.TestCase):
                 with self.subTest(p=p.name):self.assertEqual(probe_mp4_g05(str(p),**spec)["status"],"FAIL")
             self.assertEqual(probe_mp4_g05(str(valid),**{**spec,"width":640})["status"],"FAIL")
             self.assertEqual(probe_mp4_g05(str(valid),**{**spec,"has_audio":True})["status"],"FAIL")
-            reference=root/"wrong.luma";reference.write_bytes(bytes([255])*(30*FRAME_BYTES))
+            reference=root/"wrong.rgb";reference.write_bytes(bytes([255])*(30*FRAME_BYTES))
             with self.assertRaisesRegex(ValueError,"decoded visual mismatch"):
                 verify_decoded_frames(valid,reference,30)
+            red=make("red.mp4","red")
+            equal_luma_green=Image.new("RGB",(96,54),(0,130,0))
+            reference.write_bytes(frame_reference(equal_luma_green)*30)
+            with self.assertRaisesRegex(ValueError,"decoded visual mismatch"):
+                verify_decoded_frames(red,reference,30)
             reference.write_bytes(bytes(29*FRAME_BYTES))
             with self.assertRaisesRegex(ValueError,"decoded frame count"):
                 verify_decoded_frames(valid,reference,29)
