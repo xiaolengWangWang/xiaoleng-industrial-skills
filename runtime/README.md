@@ -29,3 +29,7 @@ G05 mock 仅测试错误处理；实际媒体验证、音频、海报、布局�
 - 渲染阶段检查静态区域、设备图、字幕字形及逐帧动态粒子的几何边界；尚非成品逐帧 OCR/人工视觉验收，不自动标 G09 PASS。
 - `runtime.alignment` 校验外部词级时间戳与逐句音频 SHA256、TTS 文字一致性；不生成真实配音或判定识别正确。
 - `python -m runtime.cli inspect ./episode` 独立核对成片哈希、双轨 SRT、实际解码帧数与 G05；其他门禁保持 NOT_RUN，不会自动发布。
+
+## 依赖供应链
+
+CI 使用 `requirements-dev.lock` 中冻结的 wheel SHA256 白名单，且只安装二进制 wheel。九个版本及对应哈希来自两次独立成功 CI 生成的 PyPI 发布元数据；变更版本时运行 `python scripts/resolve_dependency_hashes.py requirements-dev.txt requirements-dev.lock`，检查差异后提交。CI 检查锁文件与版本清单一致，并在隔离环境用 pip-audit 扫描锁定的应用依赖；无已知漏洞并不等于无漏洞，系统包与扫描器依赖不在该报告范围。Actions 已固定完整 SHA。当前验收平台为 Ubuntu/Python 3.11，其他平台需验证可用 wheel。
