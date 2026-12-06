@@ -7,6 +7,8 @@
 
 ## 本地渲染常用命令（仅在具备 Python + Pillow + fonttools + CJK 字体 + FFmpeg 的本地环境运行）
 
+> 以下命令仅在对应的独立 Engine 包中可执行；本仓库不附带这些脚本。
+
 ```bash
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v

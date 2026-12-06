@@ -29,6 +29,8 @@ description: 小冷工业技术 4K 知识海报与 SVG 原理图设计（V10.4.0
 
 ## 4. 本地渲染命令（Engine V10.0.3）
 
+> 以下命令仅在对应的独立 Engine 包中可执行；本仓库不附带这些脚本。
+
 ```bash
 python scripts/v10_poster.py knowledge/modbus_data_areas.txt --out-dir ./posters
 python scripts/v10_poster.py knowledge/kafka_partition.txt --out-dir ./posters
