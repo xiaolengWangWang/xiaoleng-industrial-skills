@@ -35,7 +35,7 @@ def assemble(destination=None):
         runtime[relative] = data
 
     if destination is not None:
-        destination = destination.absolute()
+        destination = destination.parent.resolve() / destination.name
         destination.parent.mkdir(parents=True, exist_ok=True)
         if destination.exists() or destination.is_symlink():
             raise FileExistsError(destination)
