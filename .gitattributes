@@ -9,3 +9,6 @@ imports/v10.5.1/** -text
 
 # Preserve the delivered bytes of the V10.5.2 increment.
 imports/v10.5.2/** -text
+
+# Preserve the delivered bytes of the Engine V10.2.0 source archive.
+imports/engine-v10.2.0/** -text
