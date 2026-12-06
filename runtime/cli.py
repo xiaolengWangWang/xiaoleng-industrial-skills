@@ -76,7 +76,13 @@ def main():
     e.add_argument("--assets-root",type=Path,default=DEFAULT_ASSETS)
     e.add_argument("--font",type=Path,required=True)
     e.add_argument("--wav",type=Path,action="append",help="one local PCM16/48kHz mono WAV per shot, in order")
+    q=sub.add_parser("inspect")
+    q.add_argument("directory",type=Path)
     args=parser.parse_args()
+    if args.command=="inspect":
+        from .inspection import inspect_episode
+        print(json.dumps(inspect_episode(args.directory,load(args.directory/"manifest.json")),ensure_ascii=False,indent=2))
+        return
     data=load(args.input)
     if args.command=="validate":
         result=checked_inputs(data,AssetCatalog(args.assets_root)) if args.kind=="job" else {"status":"validated","kind":args.kind} if validate(args.kind,data) is data else None

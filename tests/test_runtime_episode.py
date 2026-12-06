@@ -62,3 +62,10 @@ class TestEpisode(unittest.TestCase):
             self.assertEqual(report["gates"]["G05"],"PASS")
             self.assertEqual(report["word_alignment"],"NOT_RUN")
             self.assertTrue((root/"episode/episode.mp4").is_file())
+            self.assertEqual(report["geometry_evidence"]["frames_checked"],750)
+            from runtime.inspection import inspect_episode
+            verified=inspect_episode(root/"episode",report)
+            self.assertEqual(verified["decoded_frames"],750)
+            self.assertEqual(verified["gates"]["G03"]["status"],"PASS")
+            self.assertEqual(verified["gates"]["G05"]["status"],"PASS")
+            self.assertFalse(verified["release_eligible"])

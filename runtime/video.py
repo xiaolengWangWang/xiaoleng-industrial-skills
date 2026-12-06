@@ -8,7 +8,7 @@ from pathlib import Path
 from PIL import Image,ImageDraw
 from .assets import AssetCatalog
 from .fonts import font_for,draw_fitted
-from .layout import Box,topology
+from .layout import Box,topology,assert_regions,assert_inside
 from .poster import normalize_nodes,STATES
 from .engine_v10_1.v10_2_srt_writer import balance_two_lines
 from .engine_v10_1.v10_2_release_gate import probe_mp4_g05
@@ -27,6 +27,8 @@ class VideoRenderer:
         self.width,self.height=PRESETS[resolution]
         self.scale=self.width/1920
         self.fps=fps
+        self.checked_frames=0
+        self.checked_static_layouts=0
 
     def p(self,x):
         return round(x*self.scale)
@@ -41,6 +43,15 @@ class VideoRenderer:
             raise ValueError("enterprise mode requires neutral empty episode tag")
         ns=normalize_nodes(nodes)
         cards,links=topology(len(ns))
+        mascot=self.catalog.resolve_mascot(mode,mascot_id)
+        sub=Box(110,865,1685 if mascot else 1810,1050)
+        regions={"title":Box(100,20,1530 if episode_tag else 1820,110),
+                 "subtitle":sub,**{f"card_{i}":b for i,b in enumerate(cards)}}
+        if episode_tag: regions["tag"]=Box(1550,20,1820,110)
+        if packet_label: regions["packet"]=Box(110,685,1810,765)
+        if mascot: regions["mascot"]=Box(1738,867,1880,1062)
+        assert_regions(self.width,self.height,{k:self.box(b) for k,b in regions.items()},gap=self.p(12))
+        self.checked_static_layouts+=1
         with Image.open(self.catalog.resolve_background()) as source:
             base=source.convert("RGBA").resize((self.width,self.height),Image.Resampling.LANCZOS)
         d=ImageDraw.Draw(base)
@@ -64,7 +75,9 @@ class VideoRenderer:
                     dev=ImageEnhance.Color(dev).enhance(.15)
                     dev.putalpha(dev.getchannel("A").point(lambda v:round(v*.65)))
                 dev.thumbnail((info["render_px"],info["render_px"]),Image.Resampling.LANCZOS)
-                base.alpha_composite(dev,(self.p(b.cx)-dev.width//2,self.p(b.cy)-dev.height//2))
+                x,y=self.p(b.cx)-dev.width//2,self.p(b.cy)-dev.height//2
+                assert_inside(Box(x,y,x+dev.width,y+dev.height),self.box(Box(b.x1+8,b.y1+60,b.x2-8,b.y2-85)),"device")
+                base.alpha_composite(dev,(x,y))
             draw_fitted(d,n["label"],self.box(Box(b.x1+8,b.y2-80,b.x2-8,b.y2-10)),self.font_path,self.p(26),self.p(13))
         for i,(x1,x2,y) in enumerate(links):
             active=all(n["state"] not in ("offline","fault") for n in ns[i:i+2])
@@ -72,8 +85,6 @@ class VideoRenderer:
         if packet_label:
             panel(Box(110,685,1810,765),"#F59E0B")
             draw_fitted(d,packet_label,self.box(Box(130,695,1790,755)),self.font_path,self.p(26),self.p(15))
-        mascot=self.catalog.resolve_mascot(mode,mascot_id)
-        sub=Box(110,865,1685 if mascot else 1810,1050)
         panel(sub,"#38BDF8")
         # Render at most two protected lines. Reject rather than silently cut text.
         lines=balance_two_lines(subtitle).splitlines() if subtitle.strip() else []
@@ -97,6 +108,9 @@ class VideoRenderer:
                 raise ValueError("highlighted subtitle exceeds safe region")
             x=self.p(sub.cx)-sum(widths)/2
             for part,w in zip(parts,widths):
+                bbox=d.textbbox((x,y),part,font=font,anchor="lt")
+                if part.strip():
+                    assert_inside(Box(math.floor(bbox[0]),math.floor(bbox[1]),math.ceil(bbox[2]),math.ceil(bbox[3])),self.box(sub),"subtitle glyphs")
                 d.text((x,y),part,font=font,fill="#F59E0B" if part in HIGHLIGHTS else "#F0F8FF",anchor="lt")
                 x+=w
             y+=lh
@@ -109,6 +123,9 @@ class VideoRenderer:
 
     def frame(self,prepared,t):
         base,cards,links,nodes=prepared
+        if not math.isfinite(t) or t<0:
+            raise ValueError("invalid frame time")
+        occupied={f"card_{i}":self.box(card) for i,card in enumerate(cards)}
         frame=base.copy()
         d=ImageDraw.Draw(frame)
         for card,node in zip(cards,nodes):
@@ -131,10 +148,13 @@ class VideoRenderer:
             if alpha>0:
                 # Blend a bounded local patch, rather than drawing an opaque dot at alpha=0.
                 bounds=(x-r,self.p(y)-r,x+r+1,self.p(y)+r+1)
+                occupied[f"particle_{i}"]=Box(*bounds)
                 original=frame.crop(bounds)
                 colored=original.copy()
                 ImageDraw.Draw(colored).ellipse((0,0,2*r,2*r),fill="#F59E0B")
                 frame.paste(Image.blend(original,colored,alpha),bounds[:2])
+        assert_regions(self.width,self.height,occupied)
+        self.checked_frames+=1
         return frame.convert("RGB")
 
     def render_frame(self,out_png,**kwargs):

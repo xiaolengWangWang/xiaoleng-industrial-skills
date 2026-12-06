@@ -22,3 +22,10 @@ G05 mock 仅测试错误处理；实际媒体验证、音频、海报、布局�
 `python -m runtime.cli episode examples/modbus_fc03_draft.json --font /path/to/font.ttc --out ./episode`
 
 可按分镜顺序重复指定 `--wav /path/to/cue.wav`。音频输入要求 48kHz 单声道 PCM16；由实际样本数重建逐句时间轴，超节奏范围或异常声音拒绝。没有音频时标记 silent_srt；有音轨也仅为草稿，声音来源授权、实际语义及逐词对齐尚须人工证据。当前仍限制一镜一句、1–8 节点单排拓扑。
+
+## 安全与交付证据补充（开发中）
+
+- `runtime.industrial`：S7 非优化 DB 地址/标量、PROFINET 保守命名与重复身份、EtherCAT WKC 与 AL 状态离线诊断。参考 [Siemens](https://docs.tia.siemens.cloud/r/simatic_s7_1200_manual_collection_eses_20/plc-concepts/data-storage-memory-areas-i/o-and-addressing/using-absolute-addressing-to-access-cpu-data)、[PI](https://us.profinet.com/profinet-addressing-parameters/)、[Beckhoff](https://infosys.beckhoff.com/content/1033/tc3_io_intro/1257993099.html)。不代表在线协议互操作通过。
+- 渲染阶段检查静态区域、设备图、字幕字形及逐帧动态粒子的几何边界；尚非成品逐帧 OCR/人工视觉验收，不自动标 G09 PASS。
+- `runtime.alignment` 校验外部词级时间戳与逐句音频 SHA256、TTS 文字一致性；不生成真实配音或判定识别正确。
+- `python -m runtime.cli inspect ./episode` 独立核对成片哈希、双轨 SRT、实际解码帧数与 G05；其他门禁保持 NOT_RUN，不会自动发布。

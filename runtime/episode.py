@@ -98,6 +98,9 @@ def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
         else:
             audio=None
         media=renderer.encode_frames(silent,count,frame_at,timeout_s=timeout_s)
+        if renderer.checked_frames!=count-cover:
+            raise ValueError("incomplete frame geometry evidence")
+        geometry={"frames_checked":count,"topology_frames":renderer.checked_frames,"cover_frames":cover,"static_layouts":renderer.checked_static_layouts,"method":"render-time bounds; not decoded-frame OCR or manual visual review"}
         if audio is not None:
             mp4=stage/"episode.mp4"
             mux=mux_audio(silent,voice,mp4,fps=fps)
@@ -110,7 +113,7 @@ def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
         report={"status":"draft","release_eligible":False,"delivery_mode":t["delivery_mode"],"frames":count,"fps":fps,
                 "timeline":t,"artifacts":{name:path.name for name,path in paths.items()},"hashes":{name:digest(path) for name,path in paths.items()},
                 "gates":{f"G{i:02d}":("PASS" if i==5 else "NOT_RUN") for i in range(1,12)},"media":media,
-                "audio_evidence":audio,"voice_authorized":False,"word_alignment":"NOT_RUN"}
+                "audio_evidence":audio,"geometry_evidence":geometry,"voice_authorized":False,"word_alignment":"NOT_RUN"}
         (stage/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         if output.exists() or output.is_symlink():
             raise FileExistsError(output)

@@ -57,3 +57,20 @@ def poster_regions(width,height):
         devices=Box(pad,header.y2+35,width-pad,middle-20)
         points=Box(pad,middle+20,width-pad,footer.y1-35)
     return {"header":header,"devices":devices,"points":points,"footer":footer}
+
+def assert_regions(width,height,regions,*,gap=0):
+    """Validate independent occupied regions; intentional parent/child overlap excluded by caller."""
+    if type(gap) is not int or gap<0:
+        raise ValueError("invalid gap")
+    items=list(regions.items())
+    for name,b in items:
+        if not (0<=b.x1<b.x2<=width and 0<=b.y1<b.y2<=height):
+            raise ValueError(f"out of bounds: {name}")
+    for i,(name,a) in enumerate(items):
+        for other,b in items[i+1:]:
+            if not (a.x2+gap<=b.x1 or b.x2+gap<=a.x1 or a.y2+gap<=b.y1 or b.y2+gap<=a.y1):
+                raise ValueError(f"collision: {name}/{other}")
+
+def assert_inside(child,parent,name):
+    if not (parent.x1<=child.x1<child.x2<=parent.x2 and parent.y1<=child.y1<child.y2<=parent.y2):
+        raise ValueError(f"content outside region: {name}")
