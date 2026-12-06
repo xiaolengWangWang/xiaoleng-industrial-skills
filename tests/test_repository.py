@@ -29,6 +29,21 @@ class TestAssets(unittest.TestCase):
         self.assertEqual(out['originals'] - out['unique'], 6)
         self.assertEqual(out['character'], 8)
 
+    def test_quality_registers_cover_current_production_assets(self):
+        quality = ASSETS / 'assets' / 'asset_quality.csv'
+        with quality.open(encoding='utf-8', newline='') as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 31)
+        self.assertEqual(len({r['asset_id'] for r in rows}), 31)
+        self.assertTrue(all(int(r['source_width']) > 0 and int(r['source_height']) > 0 for r in rows))
+        characters = ASSETS / 'assets' / 'character_quality.csv'
+        with characters.open(encoding='utf-8', newline='') as f:
+            rows = list(csv.DictReader(f))
+        self.assertEqual(len(rows), 8)
+        self.assertEqual({r['character_id'] for r in rows},
+                         {'mascot_01','mascot_02','mascot_03','mascot_04',
+                          'mascot_05','mascot_06','mascot_07','mascot_08'})
+
     def test_quarantined_image_cannot_be_selected(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp) / 'assets-module'

@@ -1,0 +1,9 @@
+character_id,file_path,source_width,source_height,source_format,priority,review_status,visual_review,required_action,target_format,target_min_long_edge
+mascot_01,assets/characters/mascot_01.jpg,340,661,JPEG,P0,redraw_required,频道人物基础立绘且为JPEG非透明背景,按现有角色特征重绘透明PNG并统一人物比例,PNG透明,2048
+mascot_02,assets/characters/mascot_02.jpg,379,566,JPEG,P0,redraw_required,安全帽与现场仪表的现场工程师形象,保留安全帽和仪表并重绘透明PNG,PNG透明,2048
+mascot_03,assets/characters/mascot_03.jpg,277,567,JPEG,P0,redraw_required,安全帽工程师疑问/故障情绪姿态,保留角色身份并重绘透明PNG,PNG透明,2048
+mascot_04,assets/characters/mascot_04.jpg,321,570,JPEG,P0,redraw_required,休闲服装点赞姿态,保留发型服饰特征并重绘透明PNG,PNG透明,2048
+mascot_05,assets/characters/mascot_05.png,273,656,PNG,P0,redraw_required,手持平板的工作姿态,保留平板和角色身份并重绘透明PNG,PNG透明,2048
+mascot_06,assets/characters/mascot_06.png,318,573,PNG,P0,redraw_required,笔记本电脑工作姿态,保留电脑和角色身份并重绘透明PNG,PNG透明,2048
+mascot_07,assets/characters/mascot_07.png,265,661,PNG,P0,redraw_required,手持杯子和文件的姿态,保留杯子文件和角色身份并重绘透明PNG,PNG透明,2048
+mascot_08,assets/characters/mascot_08.jpg,286,661,JPEG,P0,redraw_required,佩戴护目镜的讲解姿态,保留护目镜与角色身份并重绘透明PNG,PNG透明,2048
