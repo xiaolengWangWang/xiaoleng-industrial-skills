@@ -3,3 +3,6 @@ imports/v10.3.5/xiaoleng-industrial-*/** -text
 
 # Preserve the original line endings in delivered asset bundles.
 imports/asset-optimization/v*/** -text
+
+# Preserve the delivered bytes of the V10.5.1 increment.
+imports/v10.5.1/** -text
