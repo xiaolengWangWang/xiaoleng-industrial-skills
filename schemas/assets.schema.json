@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "mode": {
+      "enum": [
+        "channel",
+        "enterprise"
+      ]
+    },
+    "canvas": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "enum": [
+            1920,
+            2560,
+            3840
+          ]
+        },
+        "height": {
+          "enum": [
+            1080,
+            1440,
+            2160
+          ]
+        },
+        "fps": {
+          "enum": [
+            24,
+            30
+          ]
+        }
+      },
+      "required": [
+        "width",
+        "height",
+        "fps"
+      ]
+    },
+    "background": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "local_path": {
+          "const": "assets/backgrounds/cover_bg_industrial_16x9.jpg"
+        },
+        "resolution": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096,
+          "pattern": "\\S"
+        }
+      },
+      "required": [
+        "local_path",
+        "resolution"
+      ]
+    },
+    "mascot": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mascot_id": {
+              "type": "string",
+              "pattern": "^mascot_(0[1-9]|1[0-2])$"
+            },
+            "local_path": {
+              "type": "string",
+              "pattern": "^assets/characters/mascot_(0[1-9]|1[0-2])\\.png$"
+            },
+            "canvas_size": {
+              "const": "640x880"
+            },
+            "placement": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "max_height_px": {
+                  "const": 195
+                },
+                "bottom_y": {
+                  "const": 1062
+                },
+                "right_x": {
+                  "const": 1880
+                }
+              },
+              "required": [
+                "max_height_px",
+                "bottom_y",
+                "right_x"
+              ]
+            }
+          },
+          "required": [
+            "mascot_id",
+            "local_path",
+            "canvas_size",
+            "placement"
+          ]
+        }
+      ]
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$"
+          },
+          "display_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "\\S"
+          },
+          "state": {
+            "enum": [
+              "idle",
+              "running",
+              "comm",
+              "alarm",
+              "fault",
+              "offline"
+            ]
+          },
+          "state_color": {
+            "type": "string",
+            "pattern": "^#[0-9A-Fa-f]{6}$"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "\\S"
+          },
+          "availability_status": {
+            "const": "available"
+          },
+          "resolution_tier": {
+            "enum": [
+              "hd_1024",
+              "legacy"
+            ]
+          },
+          "local_path": {
+            "type": "string",
+            "pattern": "^assets/devices/[A-Za-z0-9_-]+\\.png$"
+          }
+        },
+        "required": [
+          "asset_id",
+          "display_name",
+          "state",
+          "state_color",
+          "category",
+          "availability_status",
+          "resolution_tier",
+          "local_path"
+        ]
+      }
+    },
+    "resolution_audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hd_1024_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "legacy_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "needs_upscale_caution": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "hd_1024_count",
+        "legacy_count",
+        "needs_upscale_caution"
+      ]
+    }
+  },
+  "required": [
+    "schema_version",
+    "mode",
+    "canvas",
+    "background",
+    "mascot",
+    "nodes",
+    "resolution_audit"
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "mode": {
+            "const": "enterprise"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "mascot": {
+            "type": "null"
+          }
+        }
+      }
+    }
+  ]
+}
