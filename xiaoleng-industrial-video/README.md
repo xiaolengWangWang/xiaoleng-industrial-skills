@@ -2,7 +2,7 @@
 
 ## 架构说明（现行规范与归档运行解耦）
 
-- **现行 7 个模块（根目录 `xiaoleng-industrial-*/`）**：覆盖知识策划、素材索引与选型、分镜编排、字幕时间轴、4K 海报/SVG 原理图与质量门禁验收。主线版本矩阵由仓库 `docs/version-matrix.json`（Bundle `1.1.0`）统一记录：
+- **现行 7 个模块（根目录 `xiaoleng-industrial-*/`）**：覆盖知识策划、素材索引与选型、分镜编排、字幕时间轴、4K 海报/SVG 原理图与质量门禁验收。主线版本矩阵由仓库 `docs/version-matrix.json`（Bundle `1.1.1`）统一记录：
   - `10.5.2 / Engine 10.0.4` · `assets`，含现行素材与注册表
   - `10.5.0 / Engine 10.0.4` · `video`、`poster`、`render`、`audio`、`quality`
   - `10.4.0 / Engine 10.0.3` · `knowledge`
