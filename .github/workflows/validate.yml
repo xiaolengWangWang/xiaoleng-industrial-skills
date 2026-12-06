@@ -32,6 +32,15 @@ jobs:
       - run: python -m unittest discover -s tests -v
         env:
           XIAOLENG_FONT_PATH: /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc
+          XIAOLENG_NATIVE_EVIDENCE_DIR: ${{ runner.temp }}/native-visual-evidence
+      - name: Retain verified native draft episodes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-visual-evidence
+          path: ${{ runner.temp }}/native-visual-evidence/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
       - name: Re-run historical engines without modifying originals
         run: python scripts/test_historical_engines.py
         env:
