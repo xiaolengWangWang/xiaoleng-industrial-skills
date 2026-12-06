@@ -7,3 +7,12 @@
 G05 mock 仅测试错误处理；实际媒体验证、音频、海报、布局、素材、协议扩展、Schema、跨平台、归档校验与发布门禁仍需后续实现。
 
 运行：python -m unittest discover -s tests -p 'test_runtime_audit.py' -v
+
+## 第二批与第三批实现（尚未验收）
+
+- `assets.AssetCatalog`：注册表、安全路径与真实分辨率。
+- `audio.mux_audio`：显式音轨、时长限制、最终 AAC 响度及 G05 复查。默认延续旧版 -16 LUFS，允许明确选择 -14 LUFS，不代表逐词对齐。
+- `layout`、`poster`、`video.VideoRenderer`：共享布局、三规格海报、原生画布、真实字体 cmap、术语高亮和限时编码。单排拓扑限 1–8 节点，超限须拆镜；不支持任意拓扑、完整系列或全帧语义校验。
+- `scripts/audit_archives.py`：历史清单检查。原始缺失归档仍明确记录。
+
+实际媒体、字体、全片视觉、跨平台和运行级 CI 尚未验收。当前修复提交使用 [skip ci]，不降低正式发布门禁。
