@@ -1,0 +1,16 @@
+{
+  "slug": "kafka_partition_v10_3_2",
+  "title": "Kafka 分区内有序",
+  "subtitle": "理解 Key、分区与业务保序",
+  "version": "10.3.2",
+  "scope": "常规生产者按 Key 分区；具体行为以客户端配置为准",
+  "points": [
+    "分区日志内的记录具有顺序。",
+    "分区数、分区器与 Key 序列化方式不变时，相同 Key 通常进入同一分区。",
+    "扩容分区可能改变 Key 对应的分区；消费者并行处理也可能影响业务顺序。"
+  ],
+  "references": [
+    "Apache Kafka Documentation: Producer Configs / Consumer Configs",
+    "https://kafka.apache.org/documentation/"
+  ]
+}

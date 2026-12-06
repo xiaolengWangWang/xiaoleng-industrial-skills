@@ -1,0 +1,41 @@
+category,device_id,name_zh
+automation,plc,PLC 控制器
+automation,hmi,触摸屏 HMI
+automation,vfd,变频器
+automation,dtu,4G DTU
+automation,gateway,边缘网关
+automation,switch,工业交换机
+automation,remote_io,远程 I/O
+automation,servo,伺服驱动器
+automation,ipc,无风扇工控机
+automation,cabinet,工业控制柜
+heating_mech,circ_pump,循环泵
+heating_mech,makeup_pump,补水泵
+heating_mech,electric_valve,电动调节阀
+heating_mech,butterfly_valve,蝶阀
+heating_mech,ball_valve,球阀
+heating_mech,heat_exchanger,板式换热器
+heating_mech,boiler,燃气锅炉
+heating_mech,motor,三相电机
+heating_mech,filter,Y型过滤器
+heating_mech,pipe_network,供热管网
+instruments,thermometer,双金属温度计
+instruments,pressure_gauge,工业压力表
+instruments,heat_meter,超声波热量表
+instruments,flow_meter,电磁流量计
+instruments,energy_meter,三相智能电表
+instruments,pressure_transmitter,压力变送器
+instruments,temp_sensor,防爆温度传感器
+instruments,level_meter,雷达液位计
+instruments,diff_pressure,差压变送器
+instruments,vibration_sensor,振动传感器
+software,mqtt_broker,MQTT Broker
+software,kafka,Kafka 集群
+software,telegraf,Telegraf 采集
+software,nodered,Node-RED
+software,tsdb,时序数据库
+software,rdbms,关系数据库
+software,server,机架服务器
+software,scada,SCADA 组态
+software,monitor,监控平台
+software,mobile_app,手机告警 App

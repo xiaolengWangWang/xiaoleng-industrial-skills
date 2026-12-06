@@ -1,0 +1,11 @@
+b2931fe957d0537e38df2a403a6cbdddb65bf358f0587ae9bcc72b7b20996688  README.md
+ce9028fd9abaaf38a9e4fa6834b16a486d6439b370ceaf34cb85755446e097bd  assemble-runtime-v10.3.5.py
+56ddeea32e8b1ec3a39e78b64f29b03f0b18baf69da834d19711926c94a3b2fd  runtime/xiaoleng-industrial-video-v10.3.5-runtime-full.zip
+0afc95280b040a497ed393712d0ab42dfdaa3bc269100ae2350f8ad9d2d14274  skills/xiaoleng-industrial-assets-v10.3.5-full.zip
+af338838956e8b4b142f7d5388bd3a05cf3fa74b6b1eb89770e34bab46c9510f  skills/xiaoleng-industrial-audio-v10.3.5-full.zip
+6801dd9d4c0eb2962da587b1377552bf1e23295a1e968714e149709028afca85  skills/xiaoleng-industrial-knowledge-v10.3.5-full.zip
+e3967ce3b6afa41b8ffffc3890c0596aadd1628d679775949209965ac7ed041f  skills/xiaoleng-industrial-poster-v10.3.5-full.zip
+edd049e50153361a892de04696ec2ffffeaa3e218701aff737269c6dbe0fe065  skills/xiaoleng-industrial-quality-v10.3.5-full.zip
+60a253dfc856b73b320b676b281e87ab5e157fc8689596f53768404f34724670  skills/xiaoleng-industrial-render-v10.3.5-full.zip
+bebcdb6c0a1f7e5502a51d79fa9e8d15c4594ac7f79fdc4c6479635fcd99039b  skills/xiaoleng-industrial-video-v10.3.5-full.zip
+8bd7ce1391239b4790f257757f0cc067a9e52dc843d1bfb214dfe04c2b3a5852  xiaoleng-validation-v10.3.5.md
