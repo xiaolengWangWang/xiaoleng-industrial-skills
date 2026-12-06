@@ -1,0 +1,33 @@
+{
+  "bundle": "1.0.0",
+  "modules": {
+    "xiaoleng-industrial-assets": {
+      "skill": "10.4.0",
+      "engine": "10.0.4"
+    },
+    "xiaoleng-industrial-audio": {
+      "skill": "10.4.1",
+      "engine": "10.0.4"
+    },
+    "xiaoleng-industrial-knowledge": {
+      "skill": "10.4.0",
+      "engine": "10.0.3"
+    },
+    "xiaoleng-industrial-poster": {
+      "skill": "10.4.0",
+      "engine": "10.0.3"
+    },
+    "xiaoleng-industrial-quality": {
+      "skill": "10.4.1",
+      "engine": "10.0.4"
+    },
+    "xiaoleng-industrial-render": {
+      "skill": "10.4.1",
+      "engine": "10.0.4"
+    },
+    "xiaoleng-industrial-video": {
+      "skill": "10.4.0",
+      "engine": "10.0.3"
+    }
+  }
+}

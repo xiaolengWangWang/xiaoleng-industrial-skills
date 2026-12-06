@@ -33,6 +33,8 @@ description: 小冷工业技术质量验收与发布门禁（V10.4.1 / Engine V1
 
 ## 4. 本地复核命令
 
+> 以下命令仅在对应的独立 Engine 包中可执行；本仓库不附带这些脚本。
+
 ```bash
 python scripts/v10_release.py video.mp4 video.srt --out release_report.json
 python scripts/v10_release.py video.mp4 video.srt --review review.txt --out release_report.json

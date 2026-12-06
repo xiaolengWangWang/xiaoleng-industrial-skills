@@ -37,6 +37,8 @@ description: 小冷工业技术视频分镜与动画编排（V10.4.1 / Engine V1
 
 ## 5. 本地执行命令模板
 
+> 以下命令仅在对应的独立 Engine 包中可执行；本仓库不附带这些脚本。
+
 ```bash
 python scripts/template_series_v10.py --preview-only --out-dir ./out
 python scripts/template_series_v10.py --fps 30 --resolution 1440p --out-dir ./out
