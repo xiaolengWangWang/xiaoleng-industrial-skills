@@ -1,7 +1,5 @@
 original_path,file_path,category,sha256,width,height,disposition
 assets/devices/cloud.png,assets/quarantine/cloud.png,quarantine,d7ed564ebdf9f33ff398d57b6c3775fcc731684c5cdda8d11f2a5f58b1578197,438,351,canonical
-assets/devices/filter.png,assets/quarantine/filter.png,quarantine,61db76f26caf5faba8eadf16035b86628ee3d29a9829242fd32e41699dfc8e74,275,355,canonical
-assets/devices/gateway.png,assets/quarantine/gateway.png,quarantine,c91985a57b681b0ae7ddaa573d66d6caa58c67e9247a80fc147c3cb74d019fa5,294,356,canonical
 assets/devices/monitor.png,assets/quarantine/monitor.png,quarantine,5612e5c3ecf2d94cc8367fd7078ae218acf226d672a94bba8b4921e3ac477297,226,390,canonical
 assets/devices/vfd.png,assets/quarantine/vfd.jpg,quarantine,7a89961d1bec535c4861bb0f5958117e2f90a190524863274f30e83124603a7c,566,377,canonical
 assets/mascot_01.jpg,assets/quarantine/mascot_01.png,quarantine,c7737f1da336adcc00aa51af1b99552b121283af0d6dbb215d78666aa720c6d9,319,294,canonical

@@ -25,4 +25,6 @@
 | V10.3.5 / Engine V10.0.4 | 七个完整模块，113 个来源文件，可还原 106 个运行文件。[完整归档](../imports/v10.3.5/README.md) |
 | V10.3.4 部分导入 | 已归档海报包，来源清单保留其他模块的预期摘要。[部分归档](../imports/v10.3.4/README.md) |
 
+V10.3.4 原始总控文档随 V10.5.2 来源包归档。[原始总控](../imports/v10.5.2/xiaoleng-industrial-video/references/original-skill-v10.3.4.md)
+
 仓库结构与归档的变更见[整理记录](../CHANGELOG.md)。
