@@ -6,3 +6,6 @@ imports/asset-optimization/v*/** -text
 
 # Preserve the delivered bytes of the V10.5.1 increment.
 imports/v10.5.1/** -text
+
+# Preserve the delivered bytes of the V10.5.2 increment.
+imports/v10.5.2/** -text
