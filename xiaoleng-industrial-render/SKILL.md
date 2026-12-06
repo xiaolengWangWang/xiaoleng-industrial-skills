@@ -47,3 +47,7 @@ python scripts/reference_modbus_intro_v10.py --preview-only --out-dir ./out
 python scripts/template_series_v10.py --preview-only --out-dir ./out
 python scripts/template_series_v10.py --fps 30 --resolution 1440p --out-dir ./out
 ```
+
+## 候选运行层交接（开发中）
+
+不改变本 Skill 声明的历史 Engine 版本。新运行层采用 `schema_version: "1.0"` 的机器可校验契约；从仓库根目录运行 `python -m runtime.cli validate storyboard input.json`。总控四对象示例与交付边界见 [候选运行层指南](../docs/engine-boundary.md)。仅通过契约检查不等于技术事实或正式成片验收。

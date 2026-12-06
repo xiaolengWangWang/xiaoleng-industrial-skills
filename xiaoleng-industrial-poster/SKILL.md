@@ -36,3 +36,7 @@ export XIAOLENG_FONT_PATH="/path/to/NotoSansCJKsc-Bold.otf"
 python scripts/v10_poster.py knowledge/modbus_data_areas.txt --out-dir ./posters
 python scripts/v10_poster.py knowledge/kafka_partition.txt --out-dir ./posters
 ```
+
+## 候选运行层交接（开发中）
+
+不改变本 Skill 声明的历史 Engine 版本。新运行层采用 `schema_version: "1.0"` 的机器可校验契约；从仓库根目录运行 `python -m runtime.cli validate knowledge input.json`。总控四对象示例与交付边界见 [候选运行层指南](../docs/engine-boundary.md)。仅通过契约检查不等于技术事实或正式成片验收。

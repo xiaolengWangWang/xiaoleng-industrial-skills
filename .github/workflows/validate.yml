@@ -30,3 +30,7 @@ jobs:
       - run: python -m unittest discover -s tests -v
         env:
           XIAOLENG_FONT_PATH: /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc
+      - name: Re-run historical engines without modifying originals
+        run: python scripts/test_historical_engines.py
+        env:
+          XIAOLENG_FONT_PATH: /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc
