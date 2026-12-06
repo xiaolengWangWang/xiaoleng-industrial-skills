@@ -63,6 +63,19 @@ class TestMediaInjection(unittest.TestCase):
             reference.write_bytes(frame_reference(equal_luma_green)*30)
             with self.assertRaisesRegex(ValueError,"decoded visual mismatch"):
                 verify_decoded_frames(red,reference,30)
+            # Localized corruption was below all previous aggregate thresholds.
+            reference.write_bytes(bytes(FRAME_BYTES)*30)
+            self.assertEqual(verify_decoded_frames(black,reference,30)["status"],"PASS")
+            local=Image.new("RGB",(96,54),"black")
+            local.paste((255,255,255),(16,12,24,18))
+            from runtime.visual_verify import compare_frame, MAX_MEAN, MAX_SUBTITLE_MEAN, MAX_LARGE_ERROR_RATIO
+            errors=compare_frame(frame_reference(local),bytes(FRAME_BYTES))
+            self.assertLess(errors[0],MAX_MEAN)
+            self.assertLess(errors[1],MAX_SUBTITLE_MEAN)
+            self.assertLess(errors[2],MAX_LARGE_ERROR_RATIO)
+            reference.write_bytes(frame_reference(local)*30)
+            with self.assertRaisesRegex(ValueError,"decoded visual mismatch"):
+                verify_decoded_frames(black,reference,30)
             reference.write_bytes(bytes(29*FRAME_BYTES))
             with self.assertRaisesRegex(ValueError,"decoded frame count"):
                 verify_decoded_frames(valid,reference,29)
