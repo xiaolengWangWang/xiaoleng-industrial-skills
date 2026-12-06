@@ -66,6 +66,14 @@ class TestEpisode(unittest.TestCase):
             from runtime.inspection import inspect_episode
             verified=inspect_episode(root/"episode",report)
             self.assertEqual(verified["decoded_frames"],750)
+            self.assertEqual(verified["visual_evidence"]["frames_compared"],750)
+            self.assertEqual(verified["visual_evidence"]["status"],"PASS")
+            reference=root/"episode/frames.luma"
+            self.assertTrue(reference.is_file())
+            with reference.open("r+b") as f:
+                f.write(b"\xff"*5184)
+            with self.assertRaisesRegex(ValueError,"visual reference hash mismatch"):
+                inspect_episode(root/"episode",report)
             self.assertEqual(verified["gates"]["G03"]["status"],"PASS")
             self.assertEqual(verified["gates"]["G05"]["status"],"PASS")
             self.assertFalse(verified["release_eligible"])

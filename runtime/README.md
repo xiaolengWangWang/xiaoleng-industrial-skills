@@ -33,3 +33,7 @@ G05 mock 仅测试错误处理；实际媒体验证、音频、海报、布局�
 ## 依赖供应链
 
 CI 使用 `requirements-dev.lock` 中冻结的 wheel SHA256 白名单，且只安装二进制 wheel。九个版本及对应哈希来自两次独立成功 CI 生成的 PyPI 发布元数据；变更版本时运行 `python scripts/resolve_dependency_hashes.py requirements-dev.txt requirements-dev.lock`，检查差异后提交。CI 检查锁文件与版本清单一致，并在隔离环境用 pip-audit 扫描锁定的应用依赖；无已知漏洞并不等于无漏洞，系统包与扫描器依赖不在该报告范围。Actions 已固定完整 SHA。当前验收平台为 Ubuntu/Python 3.11，其他平台需验证可用 wheel。
+
+## 解码成片全帧复核（开发中）
+
+整集编码保存实际输入帧的 96×54 亮度参考序列 `frames.luma`，最终 MP4 全帧解码后逐帧比较总体亮度误差、底部字幕区域误差及大误差像素比例，参考文件 SHA256 和预期画布写入 manifest。独立 inspect 再次验证文件、帧数、参考哈希和亮度差异。该检测可发现大范围画面偏差，但不等同于逐字 OCR、色彩精确复原、完整语义或人工 G09 验收。阈值需经真实交付样本继续验证。

@@ -5,6 +5,7 @@ import subprocess
 import json
 from pathlib import Path
 from .release import digest,GATES
+from .visual_verify import verify_decoded_frames
 from .engine_v10_1.v10_2_release_gate import probe_mp4_g05
 from .engine_v10_1.v10_2_srt_writer import balance_two_lines
 
@@ -58,10 +59,17 @@ def inspect_episode(root,manifest,*,timeout_s=180):
     if int(stream["nb_read_frames"])!=count:raise ValueError("decoded frame count mismatch")
     width,height=stream["width"],stream["height"]
     if (width,height) not in ((1920,1080),(2560,1440),(3840,2160)):raise ValueError("unsupported canvas")
+    if manifest.get("canvas")!={"width":width,"height":height}:
+        raise ValueError("decoded dimensions differ from expected canvas")
+    reference_info=manifest["visual_reference"]
+    reference=_safe(root,reference_info["file"])
+    if digest(reference)!=reference_info["sha256"]:
+        raise ValueError("visual reference hash mismatch")
+    visual=verify_decoded_frames(paths["mp4"],reference,count,timeout_s=timeout_s)
     g05=probe_mp4_g05(str(paths["mp4"]),width=width,height=height,fps=fps,duration_s=count/fps,has_audio=t["delivery_mode"]=="muxed_audio",timeout_s=timeout_s)
     gates={g:{"status":"NOT_RUN","evidence":""} for g in GATES}
     gates["G03"]={"status":"PASS","evidence":"both SRT files match bound cue times and deterministic wrapping"}
     gates["G05"]={"status":g05["status"],"evidence":json.dumps(g05,sort_keys=True)}
     gates["G06"]={"status":"NOT_RUN","evidence":"hashes verified; human score and review pending"}
     return {"hashes":hashes,"gates":gates,"delivery_mode":t["delivery_mode"],"voice_authorized":False,
-            "decoded_frames":count,"release_eligible":False,"word_alignment":"NOT_RUN"}
+            "decoded_frames":count,"visual_evidence":visual,"release_eligible":False,"word_alignment":"NOT_RUN"}
