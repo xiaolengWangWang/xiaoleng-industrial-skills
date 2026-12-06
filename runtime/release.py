@@ -30,7 +30,7 @@ def evaluate_review(artifacts,review,automatic):
     for name,item in gates.items():
         if not isinstance(item,dict) or item.get("status") not in STATES:
             raise ValueError(f"invalid gate: {name}")
-        if item["status"] in ("PASS","NOT_APPLICABLE") and not str(item.get("evidence","")).strip():
+        if item["status"] in ("PASS","NOT_APPLICABLE") and (not isinstance(item.get("evidence"),str) or not item["evidence"].strip()):
             raise ValueError(f"missing gate evidence: {name}")
     criteria=review.get("criteria",{})
     if set(criteria)!=set(WEIGHTS):
@@ -44,5 +44,5 @@ def evaluate_review(artifacts,review,automatic):
     verified=all(isinstance(evidence.get(k),dict) and evidence[k].get("status")=="PASS" and isinstance(evidence[k].get("evidence"),str) and evidence[k]["evidence"].strip() for k in required)
     eligible=bool(signed and verified and all(gates[k]["status"]=="PASS" for k in GATES)
                   and automatic.get("delivery_mode")=="muxed_audio" and automatic.get("voice_authorized") is True)
-    return {"hashes":hashes,"manual_score":score,"release_eligible":eligible,"full_marks":eligible and score==100,
+    return {"hashes":hashes,"manual_score":score,"release_eligible":eligible,"full_marks":eligible and all(v.get("score")==100 for v in criteria.values()),
             "status":"accepted" if eligible else "pending_or_failed"}

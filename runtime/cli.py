@@ -78,7 +78,17 @@ def main():
     e.add_argument("--wav",type=Path,action="append",help="one local PCM16/48kHz mono WAV per shot, in order")
     q=sub.add_parser("inspect")
     q.add_argument("directory",type=Path)
+    r=sub.add_parser("review-packet")
+    r.add_argument("directory",type=Path)
+    r.add_argument("--packet",type=Path,required=True)
+    r.add_argument("--signature",type=Path,required=True)
+    r.add_argument("--reviewer-key",type=Path,required=True,help="trusted operator-configured public key, never from untrusted packet")
+    r.add_argument("--evidence-dir",type=Path,required=True)
     args=parser.parse_args()
+    if args.command=="review-packet":
+        from .review_bundle import verify_release_packet
+        print(json.dumps(verify_release_packet(args.directory,args.packet,args.signature,args.reviewer_key,args.evidence_dir),ensure_ascii=False,indent=2))
+        return
     if args.command=="inspect":
         from .inspection import inspect_episode
         print(json.dumps(inspect_episode(args.directory,load(args.directory/"manifest.json")),ensure_ascii=False,indent=2))

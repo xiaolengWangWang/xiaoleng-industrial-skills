@@ -43,3 +43,9 @@ CI 使用 `requirements-dev.lock` 中冻结的 wheel SHA256 白名单，且只�
 企业模式改为程序生成中性网格背景，不继承频道背景；对知识、分镜、设备标签、字幕进行 Unicode 归一化后的频道品牌词拦截，且拒绝人物立绘与角标。SVG/海报也接入同一检查。设备原图可能含厂商品牌或其他视觉标识，仍需人工审阅；不宣称自动零品牌认证。
 
 CI 新增两部 25 秒、750 帧的原生 2560×1440 / 3840×2160 无声整集验证，以及真实黑屏、截断、损坏、规格不符、缺失音轨、参考帧错误注入。编码及解码限制线程数以降低 4K 内存峰值。原始设备素材分辨率不变，不宣称全库 4K 重绘。
+
+## 发布证据包闭环（待 CI）
+
+`python -m runtime.cli review-packet ./episode --packet review-packet.json --signature review-packet.sig --reviewer-key /trusted/reviewer-public.pem --evidence-dir ./evidence`
+
+证据包 schema_version=1.0，包含 manifest_sha256、review（review.schema.json）、evidence（证据文件名→SHA256）、voice_authorized（布尔）、voice_authorization_evidence（文件名）。门禁和评分 evidence、technical_sources、speech_alignment_evidence 均引用 evidence 目录内文件名。由受信任审核者在离线环境用 Ed25519 私钥签署完整 JSON 字节：`openssl pkeyutl -sign -inkey reviewer-private.pem -rawin -in review-packet.json -out review-packet.sig`。公钥须来自操作者可信配置，不接受由证据包自带的公钥。验证重新解码成片、检查双 SRT、画面参考、manifest 及证据哈希、签名、十一门禁与七项分数，独立测量最终有声音轨，完整 4K 评审要求 3840×2160。签名只能证明受信任审核者对证据包签字，不能证明人工结论为真；输出仅为证据包完整性和阻塞项，绝不自动发布。实际 G07 高清素材、G10 真实逐词对齐、G11 完整系列及人工现场验证仍须真实证据。
