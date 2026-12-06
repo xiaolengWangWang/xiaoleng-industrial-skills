@@ -1,5 +1,6 @@
 """Real negative media fixtures, and native 25-second UHD episode encoding."""
 import copy
+import json
 import os
 import shutil
 import subprocess
@@ -97,5 +98,15 @@ class TestNativeEpisodes(unittest.TestCase):
             verified=inspect_episode(output,report,timeout_s=300)
             self.assertEqual(verified["decoded_frames"],750)
             self.assertEqual(verified["gates"]["G05"]["status"],"PASS")
+            # Retain only explicitly requested, successfully verified test outputs.
+            # Ordinary local tests remain temporary and production code is unchanged.
+            evidence_root=os.environ.get("XIAOLENG_NATIVE_EVIDENCE_DIR")
+            if evidence_root:
+                destination=Path(evidence_root)/f"{width}x{height}"
+                destination.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copytree(output,destination)
+                (destination/"inspection.json").write_text(
+                    json.dumps(verified,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+
     def test_1440p_full_episode(self):self._run_native(2560,1440)
     def test_4k_full_episode(self):self._run_native(3840,2160)
