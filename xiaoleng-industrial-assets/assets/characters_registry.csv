@@ -1,9 +1,13 @@
-character_id,file_path
-mascot_01,assets/characters/mascot_01.jpg
-mascot_02,assets/characters/mascot_02.jpg
-mascot_03,assets/characters/mascot_03.jpg
-mascot_04,assets/characters/mascot_04.jpg
-mascot_05,assets/characters/mascot_05.png
-mascot_06,assets/characters/mascot_06.png
-mascot_07,assets/characters/mascot_07.png
-mascot_08,assets/characters/mascot_08.jpg
+character_id,style_group,pose_scene,recommended_usage,unified_size,file_path,status,sha256_12
+mascot_01,现场工程师版,手持万用表打招呼,开场引入 / 现场仪表检测,640x880,assets/characters/mascot_01.png,available,e7d5dbd1e749
+mascot_02,现场工程师版,擦汗持扳手困惑,痛点抛出 / 现场故障疑问,640x880,assets/characters/mascot_02.png,available,bb603caab482
+mascot_03,科技极客版,双手托笔记本调试,协议配置 / 软件实操讲解,640x880,assets/characters/mascot_03.png,available,3ce56a1edffd
+mascot_04,科技极客版,大笑竖大拇指,结论肯定 / 推荐方案,640x880,assets/characters/mascot_04.png,available,7b9983802286
+mascot_05,青发技术讲师版,工装持平板巡检,系统巡检 / 参数核对,640x880,assets/characters/mascot_05.png,available,4901a7761e9f
+mascot_06,青发技术讲师版,戴眼镜单指提醒,核心知识点 / 协议规范强调,640x880,assets/characters/mascot_06.png,available,620d2e2cbe52
+mascot_07,青发技术讲师版,端咖啡夹文件夹,轻松科普 / 案例复盘,640x880,assets/characters/mascot_07.png,available,3959e47751b4
+mascot_08,青发技术讲师版,西装持教鞭讲解,架构总览 / 正式课程收尾,640x880,assets/characters/mascot_08.png,available,608122391c8c
+mascot_09,现场工程师版（新增）,指图讲解（左上指引）,报文帧结构 / 原理图指向讲解,640x880,assets/characters/mascot_09.png,available,578d428d1661
+mascot_10,现场工程师版（新增）,告警排查 / 避坑警告,故障排查 / 踩坑避雷提醒,640x880,assets/characters/mascot_10.png,available,59e7995b249e
+mascot_11,青发技术讲师版（新增）,联调成功 / 点赞对勾,联调通电成功 / 验收通过,640x880,assets/characters/mascot_11.png,available,7fa6dfed38ea
+mascot_12,青发技术讲师版（新增）,持放大镜深度思考,抓包分析 / 排错逻辑推理,640x880,assets/characters/mascot_12.png,available,4a260cc6c333

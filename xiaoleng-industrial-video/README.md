@@ -1,24 +1,44 @@
-# 小冷工业技术 Skill（总控模块 V10.4.0 / 最新模块 V10.4.1 / Engine V10.0.4）
+# 小冷工业技术 Skill V10.5.0 / 工程运行与归档指南
 
-> **版本说明**：本目录中的 `VERSION.txt` 与 `ENGINE_VERSION.txt` 仅描述 `xiaoleng-industrial-video` 总控模块自身版本；全套 7 个 Skill 的当前统一版本以根目录 `../docs/version-matrix.json` 为准。
+## 架构说明（现行规范与归档运行解耦）
 
-## 架构说明（双轨解耦）
+- **现行 7 个模块（根目录 `xiaoleng-industrial-*/`）**：覆盖知识策划、素材索引与选型、分镜编排、字幕时间轴、4K 海报/SVG 原理图与质量门禁验收。主线版本矩阵由仓库 `docs/version-matrix.json`（Bundle `1.1.0`）统一记录：
+  - `10.5.2 / Engine 10.0.4` · `assets`，含现行素材与注册表
+  - `10.5.0 / Engine 10.0.4` · `video`、`poster`、`render`、`audio`、`quality`
+  - `10.4.0 / Engine 10.0.3` · `knowledge`
+- **历史可还原运行版（`imports/v10.3.5/`，Engine V10.0.4）**：包含 7 个完整模块、113 个来源文件，可还原 106 个运行文件及 68 张归档原图；`imports/v10.3.4/` 保留部分导入记录。
 
-- **线上 7 个纯文本 Skill（基础版 V10.4.0；其中 `audio`、`quality`、`render` 已升至 V10.4.1 / Engine V10.0.4）**：专用于对话端完成技术审校、知识对象建模、设备选型、分镜编排、SRT 字幕生成、4K 海报/SVG 原理图设计及 G01-G11 质量评审。不含 `.py` 脚本与二进制图片，避免文件超限或环境拦截。
-- **本地渲染与素材完整包（总控记录 Engine V10.0.3，最新模块已升至 Engine V10.0.4）**：所有原始设备/人物 PNG、封面 JPG 与 `scripts/v10_*.py`、`tests/` 已从历史 Google Drive《小冷工业技术-V10.3.4-素材与完整包》同步归档至本仓库 `../imports/v10.3.5/` 与 `../imports/v10.3.4/` 目录。
+## 1. 仓库结构与素材审计检查（仓库根目录，Python 3.11）
 
-## 本地渲染常用命令（仅在具备 Python + Pillow + fonttools + CJK 字体 + FFmpeg 的本地环境运行）
-
-> 以下命令仅在对应的独立 Engine 包中可执行；本仓库主目录不附带这些脚本（历史归档包参见 `../imports/v10.3.5/` 与 `../imports/v10.3.4/`）。
-
-```bash
-python -m pip install -r requirements.txt
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-dev.txt
+python scripts/validate_skills.py
+python scripts/audit_assets.py
 python -m unittest discover -s tests -v
+```
 
-# 预览与编码示例
-python scripts/template_series_v10.py --preview-only --out-dir ./out
+## 2. 还原 V10.3.5 本地运行版（Engine V10.0.4）
+
+```sh
+python3 imports/v10.3.5/assemble-runtime.py --check
+python3 imports/v10.3.5/assemble-runtime.py --out ../xiaoleng-runtime-v10.3.5
+cd ../xiaoleng-runtime-v10.3.5
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+export XIAOLENG_FONT_PATH="/path/to/NotoSansCJKsc-Bold.otf"
+python -m unittest discover -s tests -v
+```
+
+## 3. 常用渲染、海报与成片复核命令（在对应运行目录下执行）
+
+```sh
+# 分镜预览与编码示例
 python scripts/reference_modbus_intro_v10.py --preview-only --out-dir ./out
-python scripts/reference_modbus_v10.py --only MB04 --fps 30 --resolution 1440p --out-dir ./out
+python scripts/template_series_v10.py --preview-only --out-dir ./out
+python scripts/template_series_v10.py --fps 30 --resolution 1440p --out-dir ./out
 
 # 4K 知识海报
 python scripts/v10_poster.py knowledge/modbus_data_areas.txt --out-dir ./posters
@@ -28,4 +48,4 @@ python scripts/v10_poster.py knowledge/kafka_partition.txt --out-dir ./posters
 python scripts/v10_release.py video.mp4 video.srt --review review.txt --out release_report.json
 ```
 
-> 使用 `--audio-dir ./voice` 时必须提供真实逐句 WAV（如 `voice/MQ01/01.wav`）；缺失时仅输出无声待配音草稿（`silent_srt`）。
+> 使用 `--audio-dir ./voice` 时必须提供真实逐句 WAV；缺失时仅输出无声待配音草稿（`silent_srt`）。1440p/4K 输出来自 1080p 画布放大，仓库 CI、引擎测试、分镜预览与成片评审须分别记录。

@@ -16,8 +16,8 @@ python -m unittest discover -s tests -v
 | 检查 | 核验内容 |
 | --- | --- |
 | `validate_skills.py` | 七个现行 Skill 的结构、入口元数据、版本与本地引用 |
-| `audit_assets.py` | 素材像素尺寸、图片格式、SHA-256、归并记录和注册表可用项 |
-| `unittest` | 版本漂移、待复核素材限制和 V10.3.5 归档文件完整性 |
+| `audit_assets.py` | 素材尺寸、图片格式、透明通道、SHA-256、设备别名和注册表覆盖 |
+| `unittest` | 版本漂移、待复核素材限制、兼容别名、正式素材与 V10.5.2 原件对照，以及 V10.3.5 归档完整性 |
 
 ## 历史运行版回归
 

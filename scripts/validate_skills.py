@@ -32,9 +32,9 @@ def validate(root=ROOT):
         meta = yaml.safe_load(front[1])
         if not isinstance(meta, dict) or meta.get('name') != module or not isinstance(meta.get('description'), str):
             raise ValueError(f'{path}: metadata mismatch')
-        versions = re.findall(r'V('+VERSION+r')', meta['description'])
+        versions = re.search(r'[（(]V('+VERSION+r') / Engine V('+VERSION+r')[）)]', meta['description'])
         expected = declared[module]
-        if versions != [expected['skill'], expected['engine']]:
+        if not versions or versions.groups() != (expected['skill'], expected['engine']):
             raise ValueError(f'{path}: version mismatch')
         if not re.search(r'^# .+ V'+re.escape(expected['skill'])+r'$', front[2], re.M):
             raise ValueError(f'{path}: title version mismatch')

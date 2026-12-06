@@ -6,16 +6,16 @@
 | --- | --- |
 | 按设备 ID 选图 | [设备注册表](../xiaoleng-industrial-assets/assets/devices_registry.csv) |
 | 按人物 ID 选立绘 | [人物注册表](../xiaoleng-industrial-assets/assets/characters_registry.csv) |
-| 查询原路径、归并结果和 SHA-256 | [原路径对照](../xiaoleng-industrial-assets/assets/asset_provenance.csv) |
+| 查询来源、正式路径和 SHA-256 | [原路径对照](../xiaoleng-industrial-assets/assets/asset_provenance.csv) |
 | 校验目录、登记记录和文件 | [素材审计](../scripts/audit_assets.py) |
 
-生产选图应使用状态为 `available` 的设备记录或有效的人物记录。待复核素材位于 `quarantine/`，缺图时保留未确认状态。设备图为示意，厂商认证需以实际来源为准。
+生产选图以设备 `availability_status=available` 或有效的人物记录为准。待复核历史素材位于 `quarantine/`，工程入口按正式路径解析。设备图为示意，厂商认证需以实际来源为准。
 
-现行整理从 52 个原始图片路径归并为 46 个唯一文件，包含 31 个设备或软件示意、8 个人物、1 张背景和 6 个待复核项。47 个设备 ID 中有 16 个未确认可用图片。人物 04、05、08 保留已确认的原编号，其余入库编号为本地整理编号。
+V10.5.2 正式目录有 47 个设备 ID、12 张 `640×880` 透明立绘、1 张背景，以及 6 个历史待复核文件。设备图中 26 张是 `1024×1024` 透明 PNG，其余 21 张按 `legacy` 分级。注册表的 `alias_of` 显式标记 3 个与主 ID 共用相同字节的兼容设备 ID。
 
 ## 变更与复核
 
-新增或替换素材时，同步审核对应注册表及原路径对照。完全相同的图片复用一个文件，文件扩展名与实际编码一致。提交前运行素材审计，检查文件格式、尺寸、SHA-256 和索引覆盖。[仓库检查](verification.md)
+新增或替换素材时，同步审核注册表和来源清单。提交前运行素材审计，检查尺寸、真实格式、透明通道、SHA-256、别名和路径覆盖。正式图片的来源可追溯到 V10.5.2 原始归档。旧索引及其文件保存在此前的 Git 提交中。[V10.5.2 原始归档](../imports/v10.5.2/README.md) · [仓库检查](verification.md)
 
 现行素材索引和 V10.3.5 归档中的 68 张原图来自不同版本的素材集合。历史回归使用归档自带的索引与原图。[V10.3.5 归档](../imports/v10.3.5/README.md)
 

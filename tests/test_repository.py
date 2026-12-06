@@ -1,4 +1,5 @@
 import csv
+from hashlib import sha256
 from pathlib import Path
 import shutil
 import subprocess
@@ -27,9 +28,41 @@ class TestSkills(unittest.TestCase):
 class TestAssets(unittest.TestCase):
     def test_provenance_and_catalog(self):
         out = audit()
-        self.assertEqual(out['originals'], 52)
-        self.assertEqual(out['originals'] - out['unique'], 6)
-        self.assertEqual(out['character'], 8)
+        self.assertEqual(out['originals'], 66)
+        self.assertEqual(out['files'], 66)
+        self.assertEqual(out['unique'], 61)
+        self.assertEqual(out['device'], 47)
+        self.assertEqual(out['hd_1024'], 26)
+        self.assertEqual(out['legacy'], 21)
+        self.assertEqual(out['character'], 12)
+        self.assertEqual(out['quarantine'], 6)
+        self.assertEqual(out['aliases'], 3)
+
+    def test_production_images_match_the_v1052_archive(self):
+        with (ASSETS / 'assets' / 'asset_provenance.csv').open(encoding='utf-8', newline='') as file:
+            sources = [row for row in csv.DictReader(file) if row['category'] != 'quarantine']
+        self.assertEqual(len(sources), 60)
+        for row in sources:
+            self.assertTrue(row['original_path'].startswith('imports/v10.5.2/'))
+            original = (ROOT / row['original_path']).read_bytes()
+            self.assertEqual(sha256(original).hexdigest(), row['sha256'])
+            self.assertEqual((ASSETS / row['file_path']).read_bytes(), original)
+
+    def test_byte_identical_device_needs_an_explicit_alias(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'assets-module'
+            shutil.copytree(ASSETS, root)
+            path = root / 'assets' / 'devices_registry.csv'
+            with path.open(encoding='utf-8', newline='') as file:
+                reader = csv.DictReader(file)
+                fields, rows = reader.fieldnames, list(reader)
+            next(row for row in rows if row['device_id'] == 'mobile')['alias_of'] = ''
+            with path.open('w', encoding='utf-8', newline='') as file:
+                writer = csv.DictWriter(file, fieldnames=fields)
+                writer.writeheader()
+                writer.writerows(rows)
+            with self.assertRaisesRegex(ValueError, 'Undeclared duplicate asset'):
+                audit(root)
 
     def test_quarantined_image_cannot_be_selected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -39,7 +72,7 @@ class TestAssets(unittest.TestCase):
             with path.open(encoding='utf-8', newline='') as f:
                 reader = csv.DictReader(f)
                 fields, rows = reader.fieldnames, list(reader)
-            rows[0].update(status='available', file_path='assets/quarantine/cloud.png')
+            rows[0].update(availability_status='available', file_path='assets/quarantine/cloud.png')
             with path.open('w', encoding='utf-8', newline='') as f:
                 writer = csv.DictWriter(f, fieldnames=fields)
                 writer.writeheader()
