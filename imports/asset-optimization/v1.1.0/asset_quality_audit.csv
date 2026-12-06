@@ -1,0 +1,53 @@
+﻿file,size_kb,width,height,ext,actual_format,format_mismatch,mode,has_alpha,transparent_pct,border_bg,sha256_12,duplicate_group,issues
+assets/cover_bg_industrial_16x9.jpg,815.2,1376,768,jpg,jpeg,False,RGB,False,0.0,"solid_rgb(31,58,69)",124fd253d5d5,,OK
+assets/mascot_01.jpg,86.0,379,566,jpg,jpeg,False,RGB,False,0.0,solid_black,fea052d2e8f2,,立绘无透明通道(solid_black)
+assets/mascot_02.jpg,73.7,277,567,jpg,jpeg,False,RGB,False,0.0,solid_black,bb4321892ed8,,立绘无透明通道(solid_black)
+assets/mascot_03.png,255.3,318,573,png,png,False,RGBA,True,43.5,transparent,f01e75406145,,OK
+assets/mascot_04.jpg,64.8,321,570,jpg,jpeg,False,RGB,False,0.0,solid_black,96b16cf5a67e,,立绘无透明通道(solid_black)
+assets/mascot_05.png,246.1,273,656,png,png,False,RGBA,True,44.2,transparent,6a38e326a1ec,,OK
+assets/mascot_06.jpg,69.5,286,661,jpg,jpeg,False,RGB,False,0.0,solid_black,d2b247a66c63,,立绘无透明通道(solid_black)
+assets/mascot_07.png,249.2,265,661,png,png,False,RGBA,True,39.7,transparent,40240001aabc,,OK
+assets/mascot_08.jpg,60.9,340,661,jpg,jpeg,False,RGB,False,0.0,solid_black,cfa9770430db,,立绘无透明通道(solid_black)
+assets/devices/ball_valve.png,100.3,324,375,png,png,False,RGBA,True,63.9,transparent,94251476d67e,,低分辨率(324x375)
+assets/devices/boiler.png,207.7,409,373,png,png,False,RGBA,True,31.6,transparent,6f496725e3f5,,低分辨率(409x373)
+assets/devices/bridge.png,100.8,353,356,png,png,False,RGBA,True,44.5,transparent,8f4f60bd5207,assets/devices/bridge.png; assets/devices/dtu.png,低分辨率(353x356) | 内容重复
+assets/devices/butterfly_valve.png,98.6,212,375,png,png,False,RGBA,True,44.4,transparent,7bf59e3913d0,,低分辨率(212x375)
+assets/devices/cabinet.png,105.0,340,402,png,png,False,RGBA,True,47.2,transparent,9c06098fb6ec,,低分辨率(340x402)
+assets/devices/circ_pump.png,185.2,374,326,png,png,False,RGBA,True,38.4,transparent,0136c34d569b,,低分辨率(374x326)
+assets/devices/cloud.png,141.3,403,327,png,png,False,RGBA,True,34.1,transparent,0d489a385d17,assets/devices/cloud.png; assets/devices/mqtt_broker.png,低分辨率(403x327) | 内容重复
+assets/devices/db.png,140.7,282,339,png,png,False,RGBA,True,15.8,transparent,a016deaa1415,assets/devices/db.png; assets/devices/tsdb.png,低分辨率(282x339) | 内容重复
+assets/devices/diff_pressure.png,172.1,320,404,png,png,False,RGBA,True,33.3,transparent,f495d2fff840,,低分辨率(320x404)
+assets/devices/dtu.png,100.8,353,356,png,png,False,RGBA,True,44.5,transparent,8f4f60bd5207,assets/devices/bridge.png; assets/devices/dtu.png,低分辨率(353x356) | 内容重复
+assets/devices/electric_valve.png,119.7,209,389,png,png,False,RGBA,True,30.6,transparent,4507e33b6966,,低分辨率(209x389)
+assets/devices/energy_meter.png,139.3,262,363,png,png,False,RGBA,True,25.2,transparent,02d0200ad87e,,低分辨率(262x363)
+assets/devices/filter.png,170.3,363,368,png,png,False,RGBA,True,41.4,transparent,c5a797fd7573,,低分辨率(363x368)
+assets/devices/flow_meter.png,147.3,292,365,png,png,False,RGBA,True,38.3,transparent,10a5211ee0f3,,低分辨率(292x365)
+assets/devices/gateway.png,175.8,376,286,png,png,False,RGBA,True,27.8,transparent,b7ad30c76be3,,低分辨率(376x286)
+assets/devices/heat_exchanger.png,136.0,242,375,png,png,False,RGBA,True,26.5,transparent,7128f1c4b2eb,,低分辨率(242x375)
+assets/devices/heat_meter.png,156.3,294,356,png,png,False,RGBA,True,38.3,transparent,c91985a57b68,,低分辨率(294x356)
+assets/devices/hmi.png,123.8,319,294,png,png,False,RGBA,True,23.0,transparent,c7737f1da336,,低分辨率(319x294)
+assets/devices/ipc.png,183.0,396,342,png,png,False,RGBA,True,30.2,transparent,847c7cc32f57,,低分辨率(396x342)
+assets/devices/kafka.jpg,101.7,566,377,jpg,jpeg,False,RGB,False,0.0,solid_black,7a89961d1bec,,设备图无透明背景(solid_black) | 低分辨率(566x377)
+assets/devices/level_meter.png,92.9,194,366,png,png,False,RGBA,True,37.5,transparent,fea0cb178be8,,低分辨率(194x366)
+assets/devices/makeup_pump.png,101.0,343,398,png,png,False,RGBA,True,66.3,transparent,34f497ec6fa1,,低分辨率(343x398)
+assets/devices/meter.png,104.7,281,311,png,png,False,RGBA,True,29.2,transparent,05a4573bf673,,低分辨率(281x311)
+assets/devices/mobile.png,103.4,274,374,png,png,False,RGBA,True,33.2,transparent,9fe6229d254e,assets/devices/mobile.png; assets/devices/mobile_app.png,低分辨率(274x374) | 内容重复
+assets/devices/mobile_app.png,103.4,274,374,png,png,False,RGBA,True,33.2,transparent,9fe6229d254e,assets/devices/mobile.png; assets/devices/mobile_app.png,低分辨率(274x374) | 内容重复
+assets/devices/monitor.png,135.5,389,366,png,png,False,RGBA,True,31.7,transparent,1c63017e504a,assets/devices/monitor.png; assets/devices/pc.png,低分辨率(389x366) | 内容重复
+assets/devices/motor.png,244.1,405,374,png,png,False,RGBA,True,31.4,transparent,01ac3154f044,,低分辨率(405x374)
+assets/devices/mqtt_broker.png,141.3,403,327,png,png,False,RGBA,True,34.1,transparent,0d489a385d17,assets/devices/cloud.png; assets/devices/mqtt_broker.png,低分辨率(403x327) | 内容重复
+assets/devices/nodered.png,142.4,362,361,png,png,False,RGBA,True,34.2,transparent,c92611846eb9,,低分辨率(362x361)
+assets/devices/pc.png,135.5,389,366,png,png,False,RGBA,True,31.7,transparent,1c63017e504a,assets/devices/monitor.png; assets/devices/pc.png,低分辨率(389x366) | 内容重复
+assets/devices/pipe_network.png,206.8,422,365,png,png,False,RGBA,True,39.0,transparent,5789d662e81f,,低分辨率(422x365)
+assets/devices/plc.png,122.7,383,263,png,png,False,RGBA,True,17.8,transparent,e58a8b2f5147,,低分辨率(383x263)
+assets/devices/remote_io.png,105.2,188,382,png,png,False,RGBA,True,24.8,transparent,507d7428a0e9,,低分辨率(188x382)
+assets/devices/scada.png,203.8,374,360,png,png,False,RGBA,True,27.3,transparent,114d301dfb8f,,低分辨率(374x360)
+assets/devices/sensor.png,84.4,259,347,png,png,False,RGBA,True,55.0,transparent,c4686984657a,assets/devices/sensor.png; assets/devices/temp_sensor.png,低分辨率(259x347) | 内容重复
+assets/devices/server.png,135.4,273,384,png,png,False,RGBA,True,21.4,transparent,215cf20bcb68,,低分辨率(273x384)
+assets/devices/servo.png,129.0,226,390,png,png,False,RGBA,True,18.0,transparent,5612e5c3ecf2,,低分辨率(226x390)
+assets/devices/switch.png,120.4,320,348,png,png,False,RGBA,True,29.8,transparent,f28e0d46f8a7,,低分辨率(320x348)
+assets/devices/telegraf.png,180.2,438,351,png,png,False,RGBA,True,44.3,transparent,d7ed564ebdf9,,低分辨率(438x351)
+assets/devices/temp_sensor.png,84.4,259,347,png,png,False,RGBA,True,55.0,transparent,c4686984657a,assets/devices/sensor.png; assets/devices/temp_sensor.png,低分辨率(259x347) | 内容重复
+assets/devices/thermometer.png,79.9,275,355,png,png,False,RGBA,True,59.9,transparent,61db76f26caf,,低分辨率(275x355)
+assets/devices/tsdb.png,140.7,282,339,png,png,False,RGBA,True,15.8,transparent,a016deaa1415,assets/devices/db.png; assets/devices/tsdb.png,低分辨率(282x339) | 内容重复
+assets/devices/vfd.png,144.0,285,348,png,png,False,RGBA,True,13.6,transparent,2153ce505c83,,低分辨率(285x348)

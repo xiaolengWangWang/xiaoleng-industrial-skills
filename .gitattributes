@@ -1,2 +1,5 @@
 # Keep archived module bytes identical to the source ZIPs on every platform.
 imports/v10.3.5/xiaoleng-industrial-*/** -text
+
+# Preserve the original line endings in delivered asset bundles.
+imports/asset-optimization/v*/** -text
