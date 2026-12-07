@@ -19,7 +19,7 @@ description: 小冷工业技术 4K 知识海报与 SVG 原理图设计（V10.5.0
 1. **必备元素零缺失**：主标题、副标题、核心正文、适用范围（`scope`）、全部参考来源（`references`）必须完整呈现。
 2. **严禁截断与缺字**：超出安全区域时，通过**缩小字号、精简冗余修饰词或拆分为多张系列海报**解决，禁止出现省略号截断、文字压线、越出画布边界或使用 Noto Sans CJK 缺失的特殊符号/上标。
 3. **高清素材优先与缩放红线**：
-   - 背景优先采用新版 [资产模块的背景图](https://github.com/xiaolengWangWang/xiaoleng-industrial-assets/blob/05232144e6f402274b6537ee74ac3306dee14ff9/blobs/3039fe22bb46a026195738b7b5d6ddeb97a0380bc719f6bf0fde7ac260e68f1b)（`1376×768` 深蓝工业网格），设备优先选用 `resolution_tier: hd_1024` 的 26 张 `1024×1024` 透明底 PNG。
+   - 背景优先采用新版 [资产模块的背景图](https://github.com/xiaolengWangWang/xiaoleng-industrial-assets/blob/5d45e300a99707ab38bfe2e0cf7652cc3f84dc73/assets/backgrounds/cover_bg_industrial_16x9.jpg)（`1376×768` 深蓝工业网格），设备优先选用 `resolution_tier: hd_1024` 的 26 张 `1024×1024` 透明底 PNG。
    - 若 4K 海报中必须调用 `legacy` 旧版设备图（短边 `< 512px`），严格控制其在海报中的绘制尺寸（不超过原图 `1.5×`）或改用纯矢量 SVG 节点图标，防止 4K 输出发虚。
    - **企业交付模式**自动去除所有 `mascot_*` 立绘与小冷个人品牌角标。
 

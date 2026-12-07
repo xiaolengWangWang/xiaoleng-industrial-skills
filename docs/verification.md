@@ -22,7 +22,7 @@ python -m unittest discover -s tests -v
 | `audit_assets.py` | 素材尺寸、图片格式、透明通道、SHA-256、设备别名和注册表覆盖 |
 | `unittest` | 版本漂移、待复核素材限制、兼容别名、正式素材与 V10.5.2 原件对照，以及 V10.3.5 归档完整性 |
 
-两仓按 Git 跟踪文件的展开字节数计量。80 MB 发出预警，90 MB 计算 SHA-256 并报告重复文件体积，达到 99 MB 时容量检查失败。复用历史素材或发布新的素材版本时，先在素材仓库验证对应提交，再同步本仓库的 `scripts/asset-revision.txt` 和 `scripts/asset-manifest.json`。
+两仓按 Git 跟踪文件的展开字节数计量。80 MB 发出预警，90 MB 计算 SHA-256 并报告重复文件体积，达到 99 MB 时容量检查失败。复用历史素材或发布新的素材版本时，先在素材仓库验证对应提交，再同步本仓库的 `scripts/asset-revision.txt`、`scripts/asset-manifest.json` 和 `scripts/asset-locations.json`。
 
 ## 历史运行版回归
 
