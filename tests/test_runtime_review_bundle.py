@@ -1,14 +1,38 @@
 import datetime
+from contextlib import redirect_stdout
+from io import StringIO
+import json
 import shutil
 import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+from runtime.cli import main
 from runtime.review_bundle import verify_signature,verify_attachments
 from runtime.release import digest,GATES
 from runtime.engine_v10_1.v10_2_release_gate import WEIGHTS
 
 class TestReviewBundle(unittest.TestCase):
+    def test_review_cli_reports_blocked_status_and_keeps_legacy_alias(self):
+        args = ["episode", "--packet", "packet.json", "--signature", "packet.sig",
+                "--reviewer-key", "key.pem", "--evidence-dir", "evidence"]
+        report = {"status": "blocked", "release_eligible": False}
+        with patch("runtime.review_bundle.verify_release_packet", return_value=report) as verify:
+            with patch("sys.argv", ["cli", "review", *args]), redirect_stdout(StringIO()) as output:
+                with self.assertRaises(SystemExit) as exit_status:
+                    main()
+                self.assertEqual(exit_status.exception.code, 1)
+                self.assertEqual(json.loads(output.getvalue()), report)
+            with patch("sys.argv", ["cli", "review-packet", *args]), redirect_stdout(StringIO()) as output:
+                main()
+                self.assertEqual(json.loads(output.getvalue()), report)
+            self.assertEqual(verify.call_count, 2)
+            verify.return_value = {"status": "review_packet_complete", "release_eligible": False}
+            with patch("sys.argv", ["cli", "review", *args]), redirect_stdout(StringIO()) as output:
+                main()
+                self.assertEqual(json.loads(output.getvalue()), verify.return_value)
+
     def test_attachment_hash_binding(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td); proof=root/"proof.txt";proof.write_text("fixture only")

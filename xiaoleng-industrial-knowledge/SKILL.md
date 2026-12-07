@@ -1,9 +1,9 @@
 ---
 name: xiaoleng-industrial-knowledge
-description: 小冷工业技术知识建模与协议校验（V10.4.0 / Engine V10.0.3）。用于生成结构化知识对象、技术口播稿及工业协议硬性校验（Modbus RTU/TCP、MQTT、Kafka、OPC UA、S7、EMQX、Telegraf、Node-RED、Profinet、EtherCAT）。
+description: 小冷工业技术知识建模与协议校验（V10.6.0 / Engine V11.0.0）。用于生成结构化知识对象、技术口播稿及工业协议硬性校验（Modbus RTU/TCP、MQTT、Kafka、OPC UA、S7、EMQX、Telegraf、Node-RED、Profinet、EtherCAT）。
 ---
 
-# 小冷 · 工业知识与协议校验 V10.4.0
+# 小冷 · 工业知识与协议校验 V10.6.0
 
 负责技术源头把关：**先完成协议与事实核验，再输出统一 `KnowledgeObject` 与口播文案**。未通过技术校验的内容不得进入分镜或海报制作。
 
@@ -54,6 +54,6 @@ description: 小冷工业技术知识建模与协议校验（V10.4.0 / Engine V1
 - 历史 V7 资料中的绝对化表述不得直接沿用；不把原理示意称为现场抓包实测。
 - 频道模式禁用“小课堂”“实战分享”等用语；企业交付模式保持中性技术文档口吻。
 
-## 候选运行层交接（开发中）
+## 默认运行入口
 
-不改变本 Skill 声明的历史 Engine 版本。新运行层采用 `schema_version: "1.0"` 的机器可校验契约；从仓库根目录运行 `python -m runtime.cli validate knowledge input.json`。总控四对象示例与交付边界见 [候选运行层指南](../docs/engine-boundary.md)。仅通过契约检查不等于技术事实或正式成片验收。
+运行 `python -m runtime.cli validate knowledge input.json` 校验知识对象的结构。技术数据及来源由撰稿人核实，结构检查结果随知识对象交给下游。[运行层指南](../docs/engine-boundary.md)

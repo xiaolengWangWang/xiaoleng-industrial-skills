@@ -38,3 +38,5 @@ python -m unittest discover -s tests -v
 4. 依据实际证据和人工复核给出发布结论。存在失败、未运行或证据缺失的门禁时，成片不能标为 100 分正式发布。
 
 仓库 CI、引擎测试、分镜预览和成片评审分别记录。门禁定义、评分权重和复核入口以质量模块为准。[质量标准](../xiaoleng-industrial-quality/references/quality_standard.md) · [审核入口](../xiaoleng-industrial-quality/SKILL.md)
+
+提交成片签名证据时，从仓库根目录使用 `python -m runtime.cli review`。该命令统一校验审核者签名、证据哈希、成片与自动检查结果。逐项说明见[证据包格式](../runtime/README.md#发布证据包)。

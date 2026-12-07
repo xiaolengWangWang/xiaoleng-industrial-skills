@@ -13,5 +13,10 @@ class TestRelease(unittest.TestCase):
             review={"hashes":hashes,"gates":gates,"criteria":{k:{"score":100,"evidence":"fixture"} for k in WEIGHTS},"reviewer":"fixture","review_date":"fixture","technical_sources":"fixture","speech_alignment_evidence":"fixture"}
             automatic={"hashes":hashes,"gates":{},"delivery_mode":"muxed_audio","voice_authorized":True}
             self.assertFalse(evaluate_review(files,review,automatic)["release_eligible"])
+            automatic["gates"] = gates
+            report = evaluate_review(files, review, automatic)
+            self.assertEqual(report["status"], "evidence_consistent")
+            self.assertFalse(report["release_eligible"])
+            self.assertFalse(report["full_marks"])
             files["mp4"].write_bytes(b"changed")
             with self.assertRaises(ValueError):evaluate_review(files,review,automatic)

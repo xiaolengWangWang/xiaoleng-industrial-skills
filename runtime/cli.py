@@ -1,4 +1,4 @@
-"""Offline candidate runtime CLI. Outputs drafts, never claims formal publication."""
+"""Render industrial drafts and verify signed review evidence."""
 import argparse
 import json
 from pathlib import Path
@@ -78,16 +78,21 @@ def main():
     e.add_argument("--wav",type=Path,action="append",help="one local PCM16/48kHz mono WAV per shot, in order")
     q=sub.add_parser("inspect")
     q.add_argument("directory",type=Path)
-    r=sub.add_parser("review-packet")
+    r=sub.add_parser("review", aliases=["review-packet"], help="verify signed release evidence")
     r.add_argument("directory",type=Path)
     r.add_argument("--packet",type=Path,required=True)
     r.add_argument("--signature",type=Path,required=True)
     r.add_argument("--reviewer-key",type=Path,required=True,help="trusted operator-configured public key, never from untrusted packet")
     r.add_argument("--evidence-dir",type=Path,required=True)
     args=parser.parse_args()
-    if args.command=="review-packet":
+    if args.command in {"review", "review-packet"}:
         from .review_bundle import verify_release_packet
-        print(json.dumps(verify_release_packet(args.directory,args.packet,args.signature,args.reviewer_key,args.evidence_dir),ensure_ascii=False,indent=2))
+        report = verify_release_packet(
+            args.directory, args.packet, args.signature, args.reviewer_key, args.evidence_dir
+        )
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        if args.command == "review" and report["status"] != "review_packet_complete":
+            raise SystemExit(1)
         return
     if args.command=="inspect":
         from .inspection import inspect_episode
