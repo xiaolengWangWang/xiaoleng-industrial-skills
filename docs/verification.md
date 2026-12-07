@@ -11,6 +11,7 @@ python -m pip install --only-binary=:all: --require-hashes -r requirements-dev.l
 python scripts/check_dependency_lock.py
 python -m pip check
 python scripts/check_capacity.py
+python scripts/restore_archives.py
 python -m runtime.asset_store
 python scripts/audit_archives.py
 python scripts/validate_skills.py
@@ -27,6 +28,8 @@ python -m unittest discover -s tests -v
 两仓按 Git 跟踪文件的展开字节数计量。80 MB 发出预警，90 MB 计算 SHA-256 并报告重复文件体积，达到 99 MB 时容量检查失败。复用历史素材或发布新的素材版本时，先在素材仓库验证对应提交，再同步本仓库的 `scripts/asset-revision.txt`、`scripts/asset-manifest.json` 和 `scripts/asset-locations.json`。
 
 ## 历史运行版回归
+
+`restore_archives.py` 从固定的轻量代码快照恢复历史源码、说明和校验表，`runtime.asset_store` 恢复固定版本的图片和原始 ZIP。前者逐文件核对 SHA-256，恢复后可离线复跑。被移出的历史目录也可以从 [v1.1.1 标签](https://github.com/xiaolengWangWang/xiaoleng-industrial-skills/tree/v1.1.1/imports) 查看。
 
 还原 V10.3.5 并安装它的依赖后，在运行目录执行 `python -m unittest discover -s tests -v`。本机使用 Noto Sans CJK SC Bold 复跑通过 65 项测试。原始报告另外记录了五集分镜预渲染和一次配音响度处理，验收范围以报告为准。[运行步骤](quickstart.md) · [原始验收记录](../imports/v10.3.5/VALIDATION.md)
 
