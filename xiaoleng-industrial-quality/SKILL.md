@@ -39,6 +39,7 @@ description: 小冷工业技术质量验收与发布门禁（V10.5.0 / Engine V1
 ```sh
 # 仓库结构与素材审计（仓库根目录，Python 3.11）
 python scripts/validate_skills.py
+python -m runtime.asset_store
 python scripts/audit_assets.py
 python -m unittest discover -s tests -v
 

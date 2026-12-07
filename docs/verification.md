@@ -2,12 +2,15 @@
 
 ## 仓库检查
 
-在仓库根目录使用 Python 3.11。GitHub Actions 在推送和 PR 中执行相同的三项检查。
+在仓库根目录使用 Python 3.11。GitHub Actions 在推送和 PR 中执行容量检查、素材校验和回归测试。
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-dev.txt
+python scripts/check_capacity.py
+python -m runtime.asset_store
+python scripts/audit_archives.py
 python scripts/validate_skills.py
 python scripts/audit_assets.py
 python -m unittest discover -s tests -v
@@ -18,6 +21,8 @@ python -m unittest discover -s tests -v
 | `validate_skills.py` | 七个现行 Skill 的结构、入口元数据、版本与本地引用 |
 | `audit_assets.py` | 素材尺寸、图片格式、透明通道、SHA-256、设备别名和注册表覆盖 |
 | `unittest` | 版本漂移、待复核素材限制、兼容别名、正式素材与 V10.5.2 原件对照，以及 V10.3.5 归档完整性 |
+
+两仓按 Git 跟踪文件的展开字节数计量。80 MB 发出预警，90 MB 计算 SHA-256 并报告重复文件体积，达到 99 MB 时容量检查失败。复用历史素材或发布新的素材版本时，先在素材仓库验证对应提交，再同步本仓库的 `scripts/asset-revision.txt` 和 `scripts/asset-manifest.json`。
 
 ## 历史运行版回归
 

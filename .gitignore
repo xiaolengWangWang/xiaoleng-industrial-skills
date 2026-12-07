@@ -9,3 +9,10 @@ Thumbs.db
 .venv/
 __pycache__/
 *.py[cod]
+
+# Byte-identical files restored by runtime.asset_store.
+/imports/**/*.png
+/imports/**/*.jpg
+/imports/**/*.zip
+/xiaoleng-industrial-assets/assets/**/*.png
+/xiaoleng-industrial-assets/assets/**/*.jpg

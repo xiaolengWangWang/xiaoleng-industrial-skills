@@ -20,4 +20,4 @@
 | [poster](xiaoleng-industrial-poster/SKILL.md) | 知识海报与 SVG 原理图 |
 | [quality](xiaoleng-industrial-quality/SKILL.md) | 质量门禁、证据与发布评审 |
 
-各 Skill 的声明版本以版本矩阵为准。V10.3.5 完整运行版和 V10.3.4 部分导入记录按原始版本保存在 `imports/`。[版本矩阵与归档](docs/version-matrix.md)
+各 Skill 的声明版本以版本矩阵为准。V10.3.5 完整运行版和 V10.3.4 部分导入记录按原始版本保存在 `imports/`。原图和历史 ZIP 由 [Industrial Assets](https://github.com/xiaolengWangWang/xiaoleng-industrial-assets) 提供，运行时按固定提交下载和校验。[版本矩阵与归档](docs/version-matrix.md)
