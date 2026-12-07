@@ -19,3 +19,11 @@ __pycache__/
 
 # Output from the documented local examples.
 /build/
+
+# Historical sources restored from the pinned GitHub snapshot.
+/imports/v10.3.4/
+/imports/v10.5.1/
+/imports/v10.5.2/
+/imports/engine-v10.2.0/
+/imports/engine-v10.3.0/
+/imports/asset-optimization/v1.1.0/

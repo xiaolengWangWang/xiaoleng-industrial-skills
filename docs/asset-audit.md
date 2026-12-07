@@ -17,7 +17,7 @@ V10.5.2 正式目录有 47 个设备 ID、12 张 `640×880` 透明立绘、1 张
 
 ## 变更与复核
 
-新增或替换素材时，同步审核注册表和来源清单。运行 `python -m runtime.asset_store` 下载素材后，再执行素材审计，检查尺寸、真实格式、透明通道、SHA-256、别名和路径覆盖。正式图片的来源可追溯到 V10.5.2 原始归档。旧索引及其文件保存在此前的 Git 提交中。[V10.5.2 原始归档](../imports/v10.5.2/README.md) · [仓库检查](verification.md)
+新增或替换素材时，同步审核注册表和来源清单。运行 `python -m runtime.asset_store` 下载素材后，再执行素材审计，检查尺寸、真实格式、透明通道、SHA-256、别名和路径覆盖。正式图片的来源可追溯到 V10.5.2 原始归档。旧索引及其文件保存在此前的 Git 提交中。[V10.5.2 原始归档](https://github.com/xiaolengWangWang/xiaoleng-industrial-skills/blob/v1.1.1/imports/v10.5.2/README.md) · [仓库检查](verification.md)
 
 现行素材索引和 V10.3.5 归档中的 68 张原图来自不同版本的素材集合。历史回归使用归档自带的索引与原图。[V10.3.5 归档](../imports/v10.3.5/README.md)
 

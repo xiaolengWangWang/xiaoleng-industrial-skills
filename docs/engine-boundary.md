@@ -5,8 +5,8 @@
 | 根目录的七个现行 Skill 与 Engine V11.0.0 | 在仓库根目录共用 `runtime/`，覆盖知识、分镜、素材、字幕、海报和签名评审 | [现行版本矩阵](version-matrix.md) |
 | V10.3.5 归档运行目录 | 可还原 Engine V10.0.4 的源码、素材和测试，支持本地预览、渲染、海报与发布检查 | [V10.3.5 运行指南](quickstart.md) |
 | Engine V10.4.0 独立归档 | 字幕保护和高亮、动态样式、音轨封装，保留原始素材路径和 14 项回归 | [Engine V10.4.0 归档](../imports/engine-v10.4.0/README.md) |
-| Engine V10.3.0 独立归档 | 30 fps 短片编码、4K 海报、SVG 原理图及 12 项回归。使用 V10.5.2 归档素材布局复跑 | [Engine V10.3.0 归档](../imports/engine-v10.3.0/README.md) |
-| Engine V10.2.0 独立归档 | 单帧渲染、时间轴、双轨 SRT 和部分成片检查。归档说明提供原始测试的素材目录布局 | [Engine V10.2.0 归档](../imports/engine-v10.2.0/README.md) |
+| Engine V10.3.0 独立归档 | 30 fps 短片编码、4K 海报、SVG 原理图及 12 项回归。使用 V10.5.2 归档素材布局复跑 | [Engine V10.3.0 归档](https://github.com/xiaolengWangWang/xiaoleng-industrial-skills/blob/v1.1.1/imports/engine-v10.3.0/README.md) |
+| Engine V10.2.0 独立归档 | 单帧渲染、时间轴、双轨 SRT 和部分成片检查。归档说明提供原始测试的素材目录布局 | [Engine V10.2.0 归档](https://github.com/xiaolengWangWang/xiaoleng-industrial-skills/blob/v1.1.1/imports/engine-v10.2.0/README.md) |
 | 交互式或网页导入环境 | 各 Skill 独立注册。需按平台实际支持的文件类型和工具传递素材、知识对象与证据 | [总控 Skill](../xiaoleng-industrial-video/SKILL.md) |
 
 归档脚本 `template_series_v10.py`、`v10_poster.py` 和 `v10_release.py` 用于复跑对应的历史版本。现行 Skill 从仓库根目录使用 `python -m runtime.cli`。
