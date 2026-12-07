@@ -110,3 +110,24 @@ class TestNativeEpisodes(unittest.TestCase):
 
     def test_1440p_full_episode(self):self._run_native(2560,1440)
     def test_4k_full_episode(self):self._run_native(3840,2160)
+
+
+    def test_golden_release_drafts(self):
+        cases = [
+            ("modbus_fc03_channel.json", "channel", "mascot_01", "registered"),
+            ("emqx_telegraf_kafka_enterprise.json", "enterprise", None, "neutral_generated"),
+        ]
+        for name, mode, mascot, background_source in cases:
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as tmp:
+                job = load(ROOT / "examples" / name)
+                output = Path(tmp) / "episode"
+                draft = render_episode(job, output, DEFAULT_ASSETS, font_path=FONT)
+                checked = inspect_episode(output, draft)
+                self.assertEqual(draft["mode"], mode)
+                self.assertEqual(draft["branding_evidence"]["channel_mascot"], mascot)
+                self.assertEqual(draft["branding_evidence"]["background"], background_source)
+                self.assertEqual(draft["geometry_evidence"]["frames_checked"], draft["frames"])
+                self.assertEqual(checked["decoded_frames"], draft["frames"])
+                self.assertEqual(checked["gates"]["G03"]["status"], "PASS")
+                self.assertEqual(checked["gates"]["G05"]["status"], "PASS")
+                self.assertFalse(checked["release_eligible"])
