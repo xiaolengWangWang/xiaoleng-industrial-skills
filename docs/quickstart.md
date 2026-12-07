@@ -26,6 +26,13 @@ Windows PowerShell 可用 `py -3.11 -m venv .venv` 创建环境，后续用 `.ve
 
 首次运行会下载并校验现行素材。示例输出双轨 SRT 和 `manifest.json`，其中 `status` 为 `draft`，`release_eligible` 为 `false`。重复运行时请指定一个新输出目录。生成海报或 MP4 所需的字体、FFmpeg 和命令见[运行层说明](../runtime/README.md)。
 
+## 频道与企业交付样例
+
+- [频道 Modbus FC03](../examples/modbus_fc03_channel.json) 使用高清设备图、登记背景和透明立绘。
+- [企业 EMQX → Telegraf → Kafka](../examples/emqx_telegraf_kafka_enterprise.json) 使用中性背景、`mascot: null`，句间停顿为 1.50 和 2.00 秒。
+
+使用 `runtime.cli episode` 各渲染一次，再用 `runtime.cli inspect` 核对双轨字幕、媒体解码和帧数。CI 复跑这两份草稿，人工评分与签名验收仍以实际交付证据为准。
+
 ## 下载素材
 
 在仓库根目录运行 `python -m runtime.asset_store --current-only` 可预取现行素材。使用默认素材目录验证任务或渲染时，`python -m runtime.cli` 会自动下载缺失文件。全部素材下载后可离线复用。已有文件若与当前固定版本不符，先将该文件移出素材目录，再重新运行下载。

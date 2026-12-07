@@ -1,0 +1,132 @@
+{
+  "knowledge": {
+    "schema_version": "1.0",
+    "slug": "emqx_telegraf_kafka",
+    "title": "EMQX · Telegraf · Kafka",
+    "subtitle": "工业遥测链路",
+    "version": "MQTT / Telegraf v1",
+    "scope": "消息订阅与指标写入的拓扑示意",
+    "points": [
+      "EMQX 按主题转发消息",
+      "Telegraf 订阅消息并解析指标",
+      "Kafka 输出插件将指标写入主题"
+    ],
+    "references": [
+      "https://docs.emqx.com/en/emqx/latest/get-started/messaging/mqtt-concepts.html",
+      "https://docs.influxdata.com/telegraf/v1/plugins/#mqtt-consumer",
+      "https://docs.influxdata.com/telegraf/v1/configure_plugins/output_plugins/"
+    ]
+  },
+  "assets": {
+    "schema_version": "1.0",
+    "mode": "enterprise",
+    "canvas": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    },
+    "background": {
+      "local_path": "assets/backgrounds/cover_bg_industrial_16x9.jpg",
+      "resolution": "1376x768"
+    },
+    "mascot": null,
+    "nodes": [
+      {
+        "asset_id": "mqtt_broker",
+        "display_name": "EMQX",
+        "category": "软件",
+        "availability_status": "available",
+        "resolution_tier": "hd_1024",
+        "state": "running",
+        "state_color": "#10B981",
+        "local_path": "assets/devices/mqtt_broker.png"
+      },
+      {
+        "asset_id": "telegraf",
+        "display_name": "Telegraf",
+        "category": "软件",
+        "availability_status": "available",
+        "resolution_tier": "hd_1024",
+        "state": "running",
+        "state_color": "#10B981",
+        "local_path": "assets/devices/telegraf.png"
+      },
+      {
+        "asset_id": "kafka",
+        "display_name": "Kafka",
+        "category": "软件",
+        "availability_status": "available",
+        "resolution_tier": "hd_1024",
+        "state": "running",
+        "state_color": "#10B981",
+        "local_path": "assets/devices/kafka.png"
+      }
+    ],
+    "resolution_audit": {
+      "hd_1024_count": 3,
+      "legacy_count": 0,
+      "needs_upscale_caution": false
+    }
+  },
+  "storyboard": {
+    "schema_version": "1.0",
+    "knowledge_slug": "emqx_telegraf_kafka",
+    "pacing": "fast",
+    "shots": [
+      {
+        "kind": "topology",
+        "title": "订阅主题",
+        "caption": "消息代理按主题转发数据",
+        "packet_label": "MQTT",
+        "asset_ids": [
+          "mqtt_broker",
+          "telegraf"
+        ]
+      },
+      {
+        "kind": "topology",
+        "title": "解析指标",
+        "caption": "采集器解析消息中的指标",
+        "packet_label": "METRIC",
+        "asset_ids": [
+          "telegraf"
+        ]
+      },
+      {
+        "kind": "outro",
+        "title": "写入主题",
+        "caption": "输出插件将指标写入目标主题",
+        "packet_label": "KAFKA",
+        "asset_ids": [
+          "telegraf",
+          "kafka"
+        ]
+      }
+    ]
+  },
+  "timeline": {
+    "schema_version": "1.0",
+    "duration_s": 25,
+    "delivery_mode": "silent_srt",
+    "cues": [
+      {
+        "start_s": 0.6,
+        "end_s": 8,
+        "display": "消息代理按主题转发数据",
+        "tts": "消息代理按主题转发数据"
+      },
+      {
+        "start_s": 9.5,
+        "end_s": 17,
+        "display": "采集器解析消息中的指标",
+        "tts": "采集器解析消息中的指标"
+      },
+      {
+        "start_s": 19,
+        "end_s": 24.5,
+        "display": "输出插件将指标写入目标主题",
+        "tts": "输出插件将指标写入目标主题"
+      }
+    ]
+  }
+}
