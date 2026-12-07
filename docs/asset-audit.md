@@ -13,7 +13,7 @@
 
 V10.5.2 正式目录有 47 个设备 ID、12 张 `640×880` 透明立绘、1 张背景，以及 4 个历史待复核文件。设备图中 26 张是 `1024×1024` 透明 PNG，其余 21 张按 `legacy` 分级。注册表的 `alias_of` 显式标记 3 个与主 ID 共用相同字节的兼容设备 ID。
 
-待复核区旧名 `filter.png` 和 `gateway.png` 的图片内容分别保存在正式库的温度计和热量表文件中。[温度计](https://github.com/xiaolengWangWang/xiaoleng-industrial-assets/blob/05232144e6f402274b6537ee74ac3306dee14ff9/blobs/61db76f26caf5faba8eadf16035b86628ee3d29a9829242fd32e41699dfc8e74) · [热量表](https://github.com/xiaolengWangWang/xiaoleng-industrial-assets/blob/05232144e6f402274b6537ee74ac3306dee14ff9/blobs/c91985a57b681b0ae7ddaa573d66d6caa58c67e9247a80fc147c3cb74d019fa5)
+待复核区旧名 `filter.png` 和 `gateway.png` 的图片内容分别保存在正式库的温度计和热量表文件中。[温度计](https://github.com/xiaolengWangWang/xiaoleng-industrial-assets/blob/5d45e300a99707ab38bfe2e0cf7652cc3f84dc73/assets/devices/thermometer.png) · [热量表](https://github.com/xiaolengWangWang/xiaoleng-industrial-assets/blob/5d45e300a99707ab38bfe2e0cf7652cc3f84dc73/assets/devices/heat_meter.png)
 
 ## 变更与复核
 

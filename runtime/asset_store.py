@@ -23,16 +23,16 @@ def verify(path, digest):
         raise ValueError(f"Asset differs from the pinned version: {path}")
 
 
-def download(revision, digests, stage):
+def download(revision, locations, stage):
     url = f"https://codeload.github.com/{REPOSITORY}/tar.gz/{revision}"
-    prefix = f"xiaoleng-industrial-assets-{revision}/blobs/"
-    remaining = set(digests)
+    prefix = f"xiaoleng-industrial-assets-{revision}/"
+    remaining = {prefix + name: digest for digest, name in locations.items()}
     total = 0
     with urlopen(url, timeout=60) as response, tarfile.open(fileobj=response, mode="r|gz") as archive:
         for member in archive:
-            digest = member.name.removeprefix(prefix)
-            if not member.name.startswith(prefix) or digest not in remaining:
+            if member.name not in remaining:
                 continue
+            digest = remaining.pop(member.name)
             total += member.size
             if not member.isfile() or total >= 99_000_000:
                 raise ValueError(f"Invalid asset archive entry: {member.name}")
@@ -40,7 +40,6 @@ def download(revision, digests, stage):
                 path = stage / digest
                 path.write_bytes(stream.read())
             verify(path, digest)
-            remaining.remove(digest)
             if not remaining:
                 return
     raise ValueError(f"Missing {len(remaining)} blobs in asset commit {revision}")
@@ -66,9 +65,10 @@ def restore(*, current_only=False):
             missing[digest].append(path)
     if not missing:
         return 0
+    locations = json.loads((scripts / "asset-locations.json").read_text(encoding="utf-8"))
     with TemporaryDirectory(prefix="industrial-assets-") as tmp:
         stage = Path(tmp)
-        download(revision, missing, stage)
+        download(revision, {digest: locations[digest] for digest in missing}, stage)
         for digest, paths in missing.items():
             data = (stage / digest).read_bytes()
             for path in paths:
