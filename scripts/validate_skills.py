@@ -11,6 +11,17 @@ MODULES = {f'xiaoleng-industrial-{x}' for x in
 VERSION = r'\d+\.\d+\.\d+'
 LINK = re.compile(r'\[[^\]]+\]\(([^ )]+)\)')
 LOCAL = re.compile(r'`((?:assets|references)/[^/`\s]+(?:/[^/`\s]+)*)`')
+MATRIX_ROW = re.compile(r'^\|\s*(xiaoleng-industrial-[a-z]+)\s*\|\s*(' + VERSION + r')\s*\|\s*(' + VERSION + r')\s*\|$', re.M)
+
+
+def _check_version_matrix_md(root, declared):
+    md_path = root / 'docs/version-matrix.md'
+    if not md_path.is_file():
+        raise ValueError('Missing docs/version-matrix.md')
+    rows = {m.group(1): {'skill': m.group(2), 'engine': m.group(3)}
+            for m in MATRIX_ROW.finditer(md_path.read_text(encoding='utf-8'))}
+    if rows != declared:
+        raise ValueError('docs/version-matrix.md version mismatch with docs/version-matrix.json')
 
 
 def validate(root=ROOT):
@@ -20,6 +31,7 @@ def validate(root=ROOT):
         raise ValueError('Unexpected bundle or module manifest')
     if (root / 'BUNDLE_VERSION.txt').read_text().strip() != manifest['bundle']:
         raise ValueError('Bundle version mismatch')
+    _check_version_matrix_md(root, declared)
     actual = {p.parent.name for p in root.glob('*/SKILL.md')}
     if actual != MODULES:
         raise ValueError(f'Unexpected skill set: {actual ^ MODULES}')
