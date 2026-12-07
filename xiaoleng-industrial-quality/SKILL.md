@@ -44,5 +44,9 @@ python -m unittest discover -s tests -v
 
 # 成片自动校验与人工评审绑定（在对应 Engine 运行目录执行）
 python scripts/v10_release.py video.mp4 video.srt --out release_report.json
-python scripts/v10_release.py video.mp4 video.srt --review review.txt --out release_report.json
+python scripts/v10_release.py video.mp4 video.srt --review review.json --out release_report.json
 ```
+
+## 候选运行层交接（开发中）
+
+不改变本 Skill 声明的历史 Engine 版本。新运行层采用 `schema_version: "1.0"` 的机器可校验契约；从仓库根目录运行 `python -m runtime.cli validate review input.json`。总控四对象示例与交付边界见 [候选运行层指南](../docs/engine-boundary.md)。仅通过契约检查不等于技术事实或正式成片验收。

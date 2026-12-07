@@ -12,3 +12,15 @@
 `template_series_v10.py`、`v10_poster.py` 和 `v10_release.py` 等脚本在相应运行目录下执行。主线模块声明中的 Engine 版本不完全相同。把归档运行版用于现行规范前，先核对涉及模块的版本和输入契约。
 
 V10.3.5 的 1440p 和 4K 输出来自 1080p 画布放大。该版本的原生高清画布、全帧碰撞检查、真实词级对齐、全系列重制和素材原生高清重绘仍待验证或完善。[V10.3.5 原始验收记录](../imports/v10.3.5/VALIDATION.md)
+
+## 候选整改运行层（尚未正式发布）
+
+`runtime/` 使用现行注册表及版本化 Schema，不覆盖历史 Engine。入口 `python -m runtime.cli` 可离线验证四对象交接并导出双轨字幕草稿；可选 `--poster` 生成三规格海报及 SVG。当前不承诺完整分镜成片、真实配音或逐词对齐。
+
+示例：
+
+```sh
+python -m runtime.cli validate job examples/modbus_fc03_draft.json
+python -m runtime.cli draft examples/modbus_fc03_draft.json --out ./draft
+# 可选：加 --poster --font /path/to/NotoSansCJKsc-Bold.otf
+```

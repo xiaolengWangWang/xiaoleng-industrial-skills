@@ -1,22 +1,52 @@
 name: Validate skills and assets
 on: [push, pull_request]
 
+concurrency:
+  group: validate-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.11'
-      - run: python -m pip install --no-cache-dir -r requirements-dev.txt
+      - run: python scripts/check_dependency_lock.py
+      - run: |
+          python -m pip install --no-cache-dir --only-binary=:all: --require-hashes -r requirements-dev.lock
       - run: python -m pip check
+      - run: python scripts/audit_archives.py
+      - run: python -m compileall -q runtime
       - run: python scripts/validate_skills.py
       - run: python scripts/audit_assets.py
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
+      - run: test -f /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc
       - run: python -m unittest discover -s tests -v
+        env:
+          XIAOLENG_FONT_PATH: /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc
+          XIAOLENG_NATIVE_EVIDENCE_DIR: ${{ runner.temp }}/native-visual-evidence
+      - name: Retain verified native draft episodes
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: native-visual-evidence
+          path: ${{ runner.temp }}/native-visual-evidence/
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Re-run historical engines without modifying originals
+        run: python scripts/test_historical_engines.py
+        env:
+          XIAOLENG_FONT_PATH: /usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc
+      - name: Scan exact application dependencies (fail on findings)
+        run: |
+          python -m venv "$RUNNER_TEMP/audit-env"
+          "$RUNNER_TEMP/audit-env/bin/python" -m pip install --only-binary=:all: pip-audit==2.10.1
+          "$RUNNER_TEMP/audit-env/bin/python" -m pip_audit --no-deps --disable-pip --require-hashes -r requirements-dev.lock --strict

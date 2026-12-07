@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "duration_s": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 120,
+      "exclusiveMinimum": 0
+    },
+    "delivery_mode": {
+      "enum": [
+        "silent_srt",
+        "muxed_audio"
+      ]
+    },
+    "cues": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "start_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 120
+          },
+          "end_s": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 120
+          },
+          "display": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "\\S"
+          },
+          "tts": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "pattern": "\\S"
+          }
+        },
+        "required": [
+          "start_s",
+          "end_s",
+          "display",
+          "tts"
+        ]
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "duration_s",
+    "delivery_mode",
+    "cues"
+  ]
+}

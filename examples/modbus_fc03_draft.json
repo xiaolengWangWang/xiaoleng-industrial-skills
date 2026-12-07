@@ -1,0 +1,120 @@
+{
+  "knowledge": {
+    "schema_version": "1.0",
+    "slug": "modbus_fc03",
+    "title": "Modbus FC03",
+    "subtitle": "保持寄存器读取",
+    "version": "Modbus Application Protocol V1.1b3",
+    "scope": "RTU 单播示意",
+    "points": [
+      "站号 1",
+      "读取两个保持寄存器",
+      "CRC 低字节在前"
+    ],
+    "references": [
+      "https://www.modbus.org/modbus-specifications"
+    ]
+  },
+  "assets": {
+    "schema_version": "1.0",
+    "mode": "enterprise",
+    "canvas": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    },
+    "background": {
+      "local_path": "assets/backgrounds/cover_bg_industrial_16x9.jpg",
+      "resolution": "1376x768"
+    },
+    "mascot": null,
+    "nodes": [
+      {
+        "asset_id": "plc",
+        "display_name": "PLC",
+        "category": "自动化",
+        "availability_status": "available",
+        "resolution_tier": "hd_1024",
+        "state": "comm",
+        "state_color": "#06B6D4",
+        "local_path": "assets/devices/plc.png"
+      },
+      {
+        "asset_id": "gateway",
+        "display_name": "网关",
+        "category": "自动化",
+        "availability_status": "available",
+        "resolution_tier": "hd_1024",
+        "state": "running",
+        "state_color": "#10B981",
+        "local_path": "assets/devices/gateway.png"
+      }
+    ],
+    "resolution_audit": {
+      "hd_1024_count": 2,
+      "legacy_count": 0,
+      "needs_upscale_caution": false
+    }
+  },
+  "storyboard": {
+    "schema_version": "1.0",
+    "knowledge_slug": "modbus_fc03",
+    "pacing": "fast",
+    "shots": [
+      {
+        "kind": "topology",
+        "title": "请求",
+        "caption": "读取保持寄存器",
+        "packet_label": "01 03",
+        "asset_ids": [
+          "gateway",
+          "plc"
+        ]
+      },
+      {
+        "kind": "topology",
+        "title": "响应",
+        "caption": "返回两个寄存器",
+        "packet_label": "01 03 04",
+        "asset_ids": [
+          "plc",
+          "gateway"
+        ]
+      },
+      {
+        "kind": "outro",
+        "title": "总结",
+        "caption": "读取不改变设备值",
+        "packet_label": "",
+        "asset_ids": [
+          "plc"
+        ]
+      }
+    ]
+  },
+  "timeline": {
+    "schema_version": "1.0",
+    "duration_s": 25,
+    "delivery_mode": "silent_srt",
+    "cues": [
+      {
+        "start_s": 0.6,
+        "end_s": 9,
+        "display": "读取保持寄存器",
+        "tts": "读取保持寄存器"
+      },
+      {
+        "start_s": 10,
+        "end_s": 19,
+        "display": "返回两个寄存器",
+        "tts": "返回两个寄存器"
+      },
+      {
+        "start_s": 20,
+        "end_s": 24.5,
+        "display": "读取不改变设备值",
+        "tts": "读取不改变设备值"
+      }
+    ]
+  }
+}
