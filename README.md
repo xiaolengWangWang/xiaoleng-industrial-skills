@@ -4,9 +4,10 @@
 
 ## 从这里开始
 
-- 第一次使用仓库，或需要还原本地渲染环境。[快速开始](docs/quickstart.md)
-- 查模块职责、数据流和 Engine 交付边界。[工程文档](docs/README.md)
-- 提交仓库变更、复测引擎或验收成片。[验证与发布](docs/verification.md)
+- **导入 Skill**。在支持 GitHub 仓库导入的平台填写 `xiaolengWangWang/xiaoleng-industrial-skills`，分支选择 `main` 或「默认」。若平台让你选择 Skill 目录，从 [video 总控](xiaoleng-industrial-video/SKILL.md) 开始，再按任务选用下表模块。
+- **本地运行**。用随仓的 Modbus FC03 示例验证输入并生成双轨字幕草稿。[快速开始](docs/quickstart.md#运行现行示例)
+- **取用素材**。浏览设备图、人物立绘和背景，或让运行时自动获取固定版本。[素材仓库](https://github.com/xiaolengWangWang/xiaoleng-industrial-assets/tree/main/assets)
+- **维护与验收**。查阅[工程文档](docs/README.md)和[验证与发布](docs/verification.md)。
 
 ## 现行模块
 

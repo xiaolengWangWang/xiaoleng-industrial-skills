@@ -8,6 +8,24 @@
 | 检查仓库结构、引用和素材索引 | 隔离安装维护依赖，运行仓库检查。[仓库检查](verification.md) |
 | 在本地复现 V10.3.5 渲染 | 还原其配套 Engine V10.0.4，用该归档的素材、脚本和配置运行。[完整归档](../imports/v10.3.5/README.md) |
 
+## 运行现行示例
+
+使用 Python 3.11。在 macOS 或 Linux 终端执行：
+
+```sh
+git clone https://github.com/xiaolengWangWang/xiaoleng-industrial-skills.git
+cd xiaoleng-industrial-skills
+python3.11 -m venv .venv
+. .venv/bin/activate
+python -m pip install --only-binary=:all: --require-hashes -r requirements-dev.lock
+python -m runtime.cli validate job examples/modbus_fc03_draft.json
+python -m runtime.cli draft examples/modbus_fc03_draft.json --out build/modbus-fc03
+```
+
+Windows PowerShell 可用 `py -3.11 -m venv .venv` 创建环境，后续用 `.venv\Scripts\python.exe` 执行安装和运行命令。
+
+首次运行会下载并校验现行素材。示例输出双轨 SRT 和 `manifest.json`，其中 `status` 为 `draft`，`release_eligible` 为 `false`。重复运行时请指定一个新输出目录。生成海报或 MP4 所需的字体、FFmpeg 和命令见[运行层说明](../runtime/README.md)。
+
 ## 下载素材
 
 在仓库根目录运行 `python -m runtime.asset_store --current-only` 可预取现行素材。使用默认素材目录验证任务或渲染时，`python -m runtime.cli` 会自动下载缺失文件。全部素材下载后可离线复用。已有文件若与当前固定版本不符，先将该文件移出素材目录，再重新运行下载。
@@ -16,7 +34,7 @@
 
 准备 Python 3.11、FFmpeg、FFprobe 和中文粗体。运行版在 macOS 上以 Noto Sans CJK SC Bold 通过 65 项测试。其他字体还须确认包含分镜使用的字形，例如 `✓`。
 
-从仓库根目录执行下列命令。目标目录应尚未创建。
+从仓库根目录执行下列命令。目标目录应尚未创建。现行示例和历史运行版各自使用独立的 Python 虚拟环境。
 
 ```sh
 python3 -m runtime.asset_store

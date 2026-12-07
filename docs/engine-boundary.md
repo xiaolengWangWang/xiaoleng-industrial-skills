@@ -15,12 +15,12 @@ V10.3.5 的 1440p 和 4K 输出来自 1080p 画布放大。该版本的原生高
 
 ## 候选整改运行层（尚未正式发布）
 
-`runtime/` 使用现行注册表及版本化 Schema，不覆盖历史 Engine。入口 `python -m runtime.cli` 可离线验证四对象交接并导出双轨字幕草稿；可选 `--poster` 生成三规格海报及 SVG。当前不承诺完整分镜成片、真实配音或逐词对齐。
+`runtime/` 使用现行素材注册表和版本化 Schema。`validate job` 校验四对象交接，`draft` 导出双轨字幕并可选生成海报和 SVG，`episode` 生成整集草稿 MP4。`inspect` 可重新验证成片文件和解码结果。首次使用默认素材目录时会按固定提交下载图片，此后可离线复用。真实配音须提供逐镜音频，逐词对齐和正式发布仍需审核证据。[运行层说明](../runtime/README.md)
 
 示例：
 
 ```sh
 python -m runtime.cli validate job examples/modbus_fc03_draft.json
-python -m runtime.cli draft examples/modbus_fc03_draft.json --out ./draft
+python -m runtime.cli draft examples/modbus_fc03_draft.json --out build/modbus-fc03
 # 可选：加 --poster --font /path/to/NotoSansCJKsc-Bold.otf
 ```

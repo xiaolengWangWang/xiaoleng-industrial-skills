@@ -16,3 +16,6 @@ __pycache__/
 /imports/**/*.zip
 /xiaoleng-industrial-assets/assets/**/*.png
 /xiaoleng-industrial-assets/assets/**/*.jpg
+
+# Output from the documented local examples.
+/build/
