@@ -3,13 +3,11 @@ import argparse
 import json
 from pathlib import Path
 from .assets import AssetCatalog
+from .asset_store import DEFAULT_ASSETS, restore
 from .contracts import validate,validate_handoff
 from .poster import render_poster,export_svg
 from .engine_v10_1.v10_1_tts import ShotTiming,compile_tts_text
 from .engine_v10_1.v10_2_srt_writer import export_dual_srt
-
-ROOT=Path(__file__).resolve().parents[1]
-DEFAULT_ASSETS=ROOT/"xiaoleng-industrial-assets"/"assets"
 
 def load(path):
     path=Path(path)
@@ -29,6 +27,8 @@ def checked_inputs(job,catalog):
     return validate_handoff(job["knowledge"],job["assets"],job["storyboard"],job["timeline"],catalog)
 
 def export_draft(job,out,assets_root=DEFAULT_ASSETS,*,font_path=None,poster=False):
+    if assets_root == DEFAULT_ASSETS:
+        restore(current_only=True)
     catalog=AssetCatalog(assets_root)
     checked=checked_inputs(job,catalog)
     knowledge,assets,timeline=job["knowledge"],job["assets"],job["timeline"]
@@ -94,6 +94,9 @@ def main():
         print(json.dumps(inspect_episode(args.directory,load(args.directory/"manifest.json")),ensure_ascii=False,indent=2))
         return
     data=load(args.input)
+    uses_assets = args.command == "episode" or (args.command == "validate" and args.kind == "job")
+    if uses_assets and args.assets_root == DEFAULT_ASSETS:
+        restore(current_only=True)
     if args.command=="validate":
         result=checked_inputs(data,AssetCatalog(args.assets_root)) if args.kind=="job" else {"status":"validated","kind":args.kind} if validate(args.kind,data) is data else None
     elif args.command=="episode":

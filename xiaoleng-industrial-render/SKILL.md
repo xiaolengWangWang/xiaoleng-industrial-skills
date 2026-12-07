@@ -40,6 +40,7 @@ description: 小冷工业技术视频分镜与动画编排（V10.5.0 / Engine V1
 ## 5. 本地执行命令模板（在还原后的 Engine V10.0.4 运行目录执行）
 
 ```sh
+python3 -m runtime.asset_store
 python3 imports/v10.3.5/assemble-runtime.py --check
 python3 imports/v10.3.5/assemble-runtime.py --out ../xiaoleng-runtime-v10.3.5
 export XIAOLENG_FONT_PATH="/path/to/NotoSansCJKsc-Bold.otf"

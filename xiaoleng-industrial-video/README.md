@@ -15,6 +15,7 @@ python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements-dev.txt
 python scripts/validate_skills.py
+python -m runtime.asset_store
 python scripts/audit_assets.py
 python -m unittest discover -s tests -v
 ```
@@ -22,6 +23,7 @@ python -m unittest discover -s tests -v
 ## 2. 还原 V10.3.5 本地运行版（Engine V10.0.4）
 
 ```sh
+python3 -m runtime.asset_store
 python3 imports/v10.3.5/assemble-runtime.py --check
 python3 imports/v10.3.5/assemble-runtime.py --out ../xiaoleng-runtime-v10.3.5
 cd ../xiaoleng-runtime-v10.3.5
