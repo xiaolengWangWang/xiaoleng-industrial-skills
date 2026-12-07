@@ -12,12 +12,28 @@ from .engine_v10_1.v10_1_tts import compile_tts_text
 from .engine_v10_1.v10_2_release_gate import probe_mp4_g05
 from .engine_v10_1.v10_2_srt_writer import balance_two_lines
 
+REQUIRED_MANIFEST_KEYS = {
+    "artifacts", "hashes", "timeline", "fps", "frames",
+    "job_reference", "mode", "canvas", "visual_reference",
+}
+
 def _safe(root,name):
     if not isinstance(name,str) or Path(name).name!=name or name in (".","..") or "/" in name or "\\" in name:
         raise ValueError("invalid artifact filename")
     path=root/name
     if path.is_symlink() or not path.is_file():raise ValueError("missing/unsafe artifact")
     return path
+
+def _load_strict_json(path,max_bytes=2*1024*1024):
+    if path.is_symlink() or not path.is_file() or path.stat().st_size>max_bytes:
+        raise ValueError("invalid or oversized JSON file")
+    def unique(items):
+        result={}
+        for k,v in items:
+            if k in result:raise ValueError(f"duplicate JSON key: {k}")
+            result[k]=v
+        return result
+    return json.loads(path.read_text(encoding="utf-8"),object_pairs_hook=unique)
 
 def _millis(value):
     return round(value*1000)
@@ -47,6 +63,10 @@ def verify_srt(path,cues,key):
 
 def inspect_episode(root,manifest,*,timeout_s=180):
     root=Path(root).resolve(strict=True)
+    if not isinstance(manifest,dict) or not REQUIRED_MANIFEST_KEYS.issubset(manifest):
+        raise ValueError("invalid manifest: missing required fields")
+    if not isinstance(manifest["artifacts"],dict) or not isinstance(manifest["job_reference"],dict) or not isinstance(manifest["visual_reference"],dict):
+        raise ValueError("invalid manifest: malformed nested sections")
     paths={k:_safe(root,v) for k,v in manifest["artifacts"].items()}
     if set(paths)!={"mp4","display_srt","tts_srt"}:raise ValueError("missing delivery artifact")
     hashes={k:digest(v) for k,v in paths.items()}
@@ -54,10 +74,10 @@ def inspect_episode(root,manifest,*,timeout_s=180):
     t=manifest["timeline"]; fps=manifest["fps"]; count=manifest["frames"]
     validate("timeline",t)
     job_info=manifest["job_reference"]
-    job_path=_safe(root,job_info["file"])
-    if job_path.stat().st_size>2*1024*1024 or digest(job_path)!=job_info["sha256"]:
+    job_path=_safe(root,job_info.get("file"))
+    if job_path.stat().st_size>2*1024*1024 or digest(job_path)!=job_info.get("sha256"):
         raise ValueError("job evidence hash mismatch")
-    job=json.loads(job_path.read_text(encoding="utf-8"))
+    job=_load_strict_json(job_path)
     if job["timeline"]!=t or job["assets"]["mode"]!=manifest["mode"] or job["assets"]["canvas"]!={**manifest["canvas"],"fps":fps}:
         raise ValueError("job/manifest mismatch")
     if manifest["mode"]=="enterprise":
@@ -72,7 +92,9 @@ def inspect_episode(root,manifest,*,timeout_s=180):
     verify_srt(paths["display_srt"],t["cues"],"display")
     verify_srt(paths["tts_srt"],t["cues"],"tts")
     raw=subprocess.run(["ffprobe","-v","error","-threads","4","-select_streams","v:0","-count_frames","-show_entries","stream=width,height,nb_read_frames","-of","json",str(paths["mp4"])],check=True,capture_output=True,text=True,timeout=timeout_s)
-    stream=json.loads(raw.stdout)["streams"][0]
+    streams=json.loads(raw.stdout).get("streams") or []
+    if not streams:raise ValueError("missing video stream")
+    stream=streams[0]
     if int(stream["nb_read_frames"])!=count:raise ValueError("decoded frame count mismatch")
     width,height=stream["width"],stream["height"]
     if (width,height) not in ((1920,1080),(2560,1440),(3840,2160)):raise ValueError("unsupported canvas")
@@ -81,8 +103,8 @@ def inspect_episode(root,manifest,*,timeout_s=180):
     reference_info=manifest["visual_reference"]
     if reference_info.get("format")!=REFERENCE_FORMAT:
         raise ValueError("legacy or unsupported visual reference; regenerate draft with RGB verification")
-    reference=_safe(root,reference_info["file"])
-    if digest(reference)!=reference_info["sha256"]:
+    reference=_safe(root,reference_info.get("file"))
+    if digest(reference)!=reference_info.get("sha256"):
         raise ValueError("visual reference hash mismatch")
     visual=verify_decoded_frames(paths["mp4"],reference,count,timeout_s=timeout_s)
     g05=probe_mp4_g05(str(paths["mp4"]),width=width,height=height,fps=fps,duration_s=count/fps,has_audio=t["delivery_mode"]=="muxed_audio",timeout_s=timeout_s)
