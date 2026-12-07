@@ -1,8 +1,8 @@
 ---
 name: xiaoleng-industrial-audio
-description: 小冷工业技术字幕与配音时间轴（V10.5.0 / Engine V10.0.4）。用于生成口播断句、剪映「野原小新」防误读双轨 SRT 字幕（内置工业协议/软件防误读替换表与十六进制报文断句规则）、封面/镜头时间轴对齐与 muxed_audio / silent_srt 交付规范。
+description: 小冷工业技术字幕与配音时间轴（V10.6.0 / Engine V11.0.0）。用于生成口播断句、剪映「野原小新」防误读双轨 SRT 字幕（内置工业协议/软件防误读替换表与十六进制报文断句规则）、封面/镜头时间轴对齐与 muxed_audio / silent_srt 交付规范。
 ---
-# 小冷 · 字幕与配音时间轴 V10.5.0
+# 小冷 · 字幕与配音时间轴 V10.6.0
 
 负责口播稿断句、时间轴精确推演（`SubtitleTimeline`）、剪映兼容双轨 SRT 生成以及音画同步模式定性；所有技术数字与术语必须与上游 `KnowledgeObject` 保持一致。
 
@@ -42,6 +42,6 @@ description: 小冷工业技术字幕与配音时间轴（V10.5.0 / Engine V10.0
 - SRT 必须严格单调递增、零重叠、零越界、每屏 `<= 2` 行、无孤行标点。
 - 企业培训与官方操作视频禁止使用小冷个人口癖或克隆音色提示。
 
-## 候选运行层交接（开发中）
+## 默认运行入口
 
-不改变本 Skill 声明的历史 Engine 版本。新运行层采用 `schema_version: "1.0"` 的机器可校验契约；从仓库根目录运行 `python -m runtime.cli validate timeline input.json`。总控四对象示例与交付边界见 [候选运行层指南](../docs/engine-boundary.md)。仅通过契约检查不等于技术事实或正式成片验收。
+运行 `python -m runtime.cli validate timeline input.json` 校验时间轴。使用完整任务生成字幕时执行 `python -m runtime.cli draft job.json --out build/subtitles`。有声草稿通过 `episode` 为每镜提供真实 WAV。[运行层指南](../docs/engine-boundary.md)

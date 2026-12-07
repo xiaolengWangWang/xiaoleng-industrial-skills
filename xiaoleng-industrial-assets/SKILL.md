@@ -1,14 +1,14 @@
 ---
 name: xiaoleng-industrial-assets
-description: 小冷工业技术设备与品牌素材选型与渲染参数规范（V10.5.2 / Engine V10.0.4）。用于工业协议短视频分镜选图、4K 知识海报与 SVG 原理图配图、Modbus/MQTT/Kafka/OPC UA/S7 拓扑设备映射、小冷 12 款统一画布透明底立绘选型、企业交付去品牌化过滤，以及输出供渲染脚本直接消费的 JSON 资产清单与 6 状态 Hex/动效参数。内置 47/47 完整设备图（含 26 张 1024×1024 高清 2.5D 透明底 PNG）、12 款 640×880 透明底立绘与新版 1376×768 深蓝工业背景。
+description: 小冷工业技术设备与品牌素材选型与渲染参数规范（V10.6.0 / Engine V11.0.0）。用于工业协议短视频分镜选图、4K 知识海报与 SVG 原理图配图、Modbus/MQTT/Kafka/OPC UA/S7 拓扑设备映射、小冷 12 款统一画布透明底立绘选型、企业交付去品牌化过滤，以及输出供渲染脚本直接消费的 JSON 资产清单与 6 状态 Hex/动效参数。登记 47/47 完整设备图（含 26 张 1024×1024 高清 2.5D 透明底 PNG）、12 款 640×880 透明底立绘与新版 1376×768 深蓝工业背景。
 ---
-# 小冷 · 设备与品牌素材选型与工程参数规范 V10.5.2
+# 小冷 · 设备与品牌素材选型与工程参数规范 V10.6.0
 
-负责按工业协议、业务场景、设备角色、画面状态与交付模式完成精准素材选型，并输出**可直接供下游 `render` / `poster` / Python 渲染引擎消费的结构化配置**（对应 Engine V10.0.4）。
+负责按工业协议、业务场景、设备角色、画面状态与交付模式完成精准素材选型，并输出**可直接供下游 `render` / `poster` / Python 渲染引擎消费的结构化配置**（对应 Engine V11.0.0）。
 
 ---
 
-## 1. 内置资产清单与技术规格（V10.5.2）
+## 1. 现行资产清单与技术规格（V10.6.0）
 
 ### 1.1 主背景规范
 - **文件路径**：`assets/backgrounds/cover_bg_industrial_16x9.jpg`
@@ -82,7 +82,7 @@ description: 小冷工业技术设备与品牌素材选型与渲染参数规范�
    - `mode: "enterprise"`（企业交付/官方操作视频）：**强制 `mascot: null`**，严禁出现任何 `mascot_*` 立绘及小冷个人品牌角标，仅使用工业设备与深蓝中性背景。
 2. **严禁冒充与降级透明**：只允许选用 `availability_status == "available"` 的记录；若某镜头用到 `legacy` 旧版图（短边 `< 512px`），在输出 JSON 的 `resolution_audit` 中显式标记 `needs_upscale_caution: true`，缩放渲染时不得超过原图 1.5× 以防发虚。
 3. **分辨率诚实声明（对应 G07）**：当前 26 张 `hd_1024` 设备图为 `1024×1024` 高清透明 PNG、背景为 `1376×768`，其余 21 张设备保留原像素；任何对外文档或验收报告均不得宣称已完成全库 `2048×2048` 原生 4K 重绘。
-4. **资产变更校验**：新增或替换文件时，扩展名必须与真实图像编码一致，设备/立绘必须为 RGBA 透明 PNG，提交前同步更新 `devices_registry.csv` / `characters_registry.csv` 并运行 `python scripts/audit_assets.py`。
+4. **资产变更校验**：新增或替换文件时，扩展名必须与真实图像编码一致，设备/立绘必须为 RGBA 透明 PNG，提交前同步更新 `devices_registry.csv` / `characters_registry.csv` 并先恢复素材，再运行 `python scripts/audit_assets.py`。
 
 ---
 
@@ -134,6 +134,6 @@ description: 小冷工业技术设备与品牌素材选型与渲染参数规范�
 }
 ```
 
-## 候选运行层交接（开发中）
+## 默认运行入口
 
-不改变本 Skill 声明的历史 Engine 版本。新运行层采用 `schema_version: "1.0"` 的机器可校验契约；从仓库根目录运行 `python -m runtime.cli validate assets input.json`。总控四对象示例与交付边界见 [候选运行层指南](../docs/engine-boundary.md)。仅通过契约检查不等于技术事实或正式成片验收。
+运行 `python -m runtime.cli validate assets input.json` 校验素材对象。需要查看原图时运行 `python -m runtime.asset_store --current-only`，下载器会按固定提交恢复并校验图片。[运行层指南](../docs/engine-boundary.md)

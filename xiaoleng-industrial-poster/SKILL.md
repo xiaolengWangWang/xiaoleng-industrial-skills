@@ -1,10 +1,10 @@
 ---
 name: xiaoleng-industrial-poster
-description: 小冷工业技术 4K 知识海报与 SVG 原理图设计（V10.5.0 / Engine V10.0.4）。复用统一知识对象与 xiaoleng-industrial-assets V10.5.2 的 26 张 1024×1024 透明底 2.5D 设备图、新版深蓝网格背景及 6 状态色值，输出横版/竖版/方形三规格海报排版方案、SVG 原理图结构与本地渲染命令。
+description: 小冷工业技术 4K 知识海报与 SVG 原理图设计（V10.6.0 / Engine V11.0.0）。复用统一知识对象与 xiaoleng-industrial-assets V10.6.0 的 26 张 1024×1024 透明底 2.5D 设备图、新版深蓝网格背景及 6 状态色值，输出横版/竖版/方形三规格海报排版方案、SVG 原理图结构与本地渲染命令。
 ---
-# 小冷 · 4K 知识海报与原理图 V10.5.0
+# 小冷 · 4K 知识海报与原理图 V10.6.0
 
-与视频共用同一份 `KnowledgeObject`（单一知识源）和 `xiaoleng-industrial-assets` V10.5.2 的 `AssetManifest`，**严禁为了凑排版而删改技术数值、适用范围或参考来源**；知识稿、海报、原理图可独立交付。
+与视频共用同一份 `KnowledgeObject`（单一知识源）和 `xiaoleng-industrial-assets` V10.6.0 的 `AssetManifest`，**严禁为了凑排版而删改技术数值、适用范围或参考来源**；知识稿、海报、原理图可独立交付。
 
 ## 1. 三规格标准画幅
 
@@ -25,18 +25,17 @@ description: 小冷工业技术 4K 知识海报与 SVG 原理图设计（V10.5.0
 
 ## 3. SVG 原理图制作规范
 
-- 制作技术原理图（或 Mermaid / SVG 源码）前，必须先逐项核对**协议字段、字节长度、方向箭头、拓扑连接关系与设备状态**（细则见 `references/svg_diagram_spec.md`），颜色语义对齐 `assets` V10.5.2 的 6 状态 Hex（正常 `#10B981`、通信 `#06B6D4`/`#F59E0B`、告警 `#F59E0B`、故障 `#EF4444`、离线 `#475569`）。
+- 制作技术原理图（或 Mermaid / SVG 源码）前，必须先逐项核对**协议字段、字节长度、方向箭头、拓扑连接关系与设备状态**（细则见 `references/svg_diagram_spec.md`），颜色语义对齐 `assets` V10.6.0 的 6 状态 Hex（正常 `#10B981`、通信 `#06B6D4`/`#F59E0B`、告警 `#F59E0B`、故障 `#EF4444`、离线 `#475569`）。
 - 连线严禁穿越文字标签或设备图标主体；标注明确区分“逻辑示意”与“物理接线图”（如 RS485 总线终端电阻跨接两端、节点并联）。
 - 在对话中若仅输出 SVG 源码或排版方案而未执行本地光栅化，必须明确标注“已输出源码/设计方案，未本地渲染 PNG”。
 
-## 4. 本地渲染命令（在对应 Engine 运行目录执行）
+## 4. 默认运行入口
+
+从仓库根目录通过现行引擎生成三规格 PNG、SVG 原理图、双轨字幕和清单。海报用完整的四对象任务，输入采用 `silent_srt`。
 
 ```sh
-export XIAOLENG_FONT_PATH="/path/to/NotoSansCJKsc-Bold.otf"
-python scripts/v10_poster.py knowledge/modbus_data_areas.txt --out-dir ./posters
-python scripts/v10_poster.py knowledge/kafka_partition.txt --out-dir ./posters
+python -m runtime.cli validate job job.json
+python -m runtime.cli draft job.json --poster --font /path/to/NotoSansCJKsc-Bold.otf --out build/posters
 ```
 
-## 候选运行层交接（开发中）
-
-不改变本 Skill 声明的历史 Engine 版本。新运行层采用 `schema_version: "1.0"` 的机器可校验契约；从仓库根目录运行 `python -m runtime.cli validate knowledge input.json`。总控四对象示例与交付边界见 [候选运行层指南](../docs/engine-boundary.md)。仅通过契约检查不等于技术事实或正式成片验收。
+渲染后逐张检查图文完整性、缩放和安全区域。[运行层指南](../docs/engine-boundary.md)

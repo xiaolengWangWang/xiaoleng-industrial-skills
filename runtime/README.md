@@ -1,4 +1,4 @@
-# 现行候选运行层
+# 默认运行层 · Engine V11.0.0
 
 先按[快速开始](../docs/quickstart.md)安装锁定依赖。命令在仓库根目录执行。
 
@@ -8,7 +8,7 @@
 | `draft` | 生成双轨字幕和清单。加 `--poster --font <字体路径>` 可输出三规格海报及 SVG |
 | `episode` | 使用明确指定的中文字体生成整集草稿 MP4 和双轨字幕，需要 FFmpeg 和 FFprobe |
 | `inspect` | 独立复核草稿的文件哈希、字幕、解码帧数及画面参考 |
-| `review-packet` | 使用可信审核者公钥校验已签名的审核证据包 |
+| `review` | 使用可信审核者公钥校验已签名的审核证据包 |
 
 生成并复核示例整集草稿：
 
@@ -53,7 +53,9 @@ CI 验证两部 25 秒、750 帧的原生 2560×1440 / 3840×2160 无声整集�
 
 ## 发布证据包
 
-`python -m runtime.cli review-packet ./episode --packet review-packet.json --signature review-packet.sig --reviewer-key /trusted/reviewer-public.pem --evidence-dir ./evidence`
+`review` 是唯一的签名验收入口。签名、媒体和证据检查齐全时返回 `review_packet_complete`；出现阻塞则返回 `blocked` 和非零退出状态。发布需要操作者批准。旧命令 `review-packet` 调用同一验证器并保留原退出行为。
+
+`python -m runtime.cli review ./episode --packet review-packet.json --signature review-packet.sig --reviewer-key /trusted/reviewer-public.pem --evidence-dir ./evidence`
 
 证据包 schema_version=1.0，包含 manifest_sha256、review（review.schema.json）、evidence（证据文件名→SHA256）、voice_authorized（布尔）、voice_authorization_evidence（文件名）。门禁和评分 evidence、technical_sources、speech_alignment_evidence 均引用 evidence 目录内文件名。由受信任审核者在离线环境用 Ed25519 私钥签署完整 JSON 字节：`openssl pkeyutl -sign -inkey reviewer-private.pem -rawin -in review-packet.json -out review-packet.sig`。公钥须来自操作者可信配置，不接受由证据包自带的公钥。验证重新解码成片、检查双 SRT、画面参考、manifest 及证据哈希、签名、十一门禁与七项分数，独立测量最终有声音轨，完整 4K 评审要求 3840×2160。签名只能证明受信任审核者对证据包签字，不能证明人工结论为真；输出仅为证据包完整性和阻塞项，绝不自动发布。实际 G07 高清素材、G10 真实逐词对齐、G11 完整系列及人工现场验证仍须真实证据。
 
