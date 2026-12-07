@@ -7,7 +7,9 @@
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r requirements-dev.txt
+python -m pip install --only-binary=:all: --require-hashes -r requirements-dev.lock
+python scripts/check_dependency_lock.py
+python -m pip check
 python scripts/check_capacity.py
 python -m runtime.asset_store
 python scripts/audit_archives.py
