@@ -228,7 +228,7 @@ class VideoRenderer:
                 if proc.poll() is None: proc.kill()
                 proc.wait()
                 if proc.stdin and not proc.stdin.closed: proc.stdin.close()
-            gate=probe_mp4_g05(str(staged),width=self.width,height=self.height,fps=fps if False else self.fps,duration_s=count/self.fps,has_audio=False)
+            gate=probe_mp4_g05(str(staged),width=self.width,height=self.height,fps=self.fps,duration_s=count/self.fps,has_audio=False)
             if gate["status"]!="PASS":
                 raise ValueError(f"clip failed G05: {gate}")
             os.link(staged,path)
