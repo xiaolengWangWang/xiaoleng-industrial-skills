@@ -9,7 +9,7 @@ from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
 from .assets import AssetCatalog
 from .branding import assert_neutral,background
-from .fonts import check_glyphs,draw_fitted,fit_text
+from .fonts import check_glyphs,draw_aligned
 from .layout import Box,topology,assert_regions,assert_inside
 from .poster import normalize_nodes,prepare_device_image,STATES
 from .engine_v10_1.v10_2_srt_writer import balance_two_lines
@@ -69,26 +69,25 @@ class VideoRenderer:
         assert_regions(self.width,self.height,{k:self.box(b) for k,b in regions.items()},gap=self.p(12))
         self.checked_static_layouts+=1
         base=background(self.catalog,(self.width,self.height),mode,image_mode="RGBA",background_path=background_path)
+        if mode == "channel":
+            base = Image.blend(base, Image.new("RGBA", base.size, "#061224"), .48)
         d=ImageDraw.Draw(base)
         def panel(b,color):
             b=self.box(b)
             d.rounded_rectangle((b.x1,b.y1,b.x2,b.y2),radius=self.p(12),fill="#102039",outline=color,width=self.p(2))
         def centered(text,b,preferred,minimum,fill="#F0F8FF"):
-            b=self.box(b)
-            font,lines,lh=fit_text(d,text,b,self.font_path,self.p(preferred),self.p(minimum))
-            y=b.cy-len(lines)*lh//2
-            for line in lines:
-                x=b.cx-d.textlength(line,font=font)/2
-                d.text((x,y),line,font=font,fill=fill,anchor="lt")
-                y+=lh
-        panel(Box(100,20,1530 if episode_tag else 1820,110),"#06B6D4")
-        centered(title,Box(120,32,1510 if episode_tag else 1800,100),42,20)
+            draw_aligned(d, text, self.box(b), self.font_path, self.p(preferred), self.p(minimum), fill)
+
+        panel(regions["title"], "#284763")
+        d.rounded_rectangle(tuple(map(self.p, (121, 42, 129, 88))), radius=self.p(4), fill="#36D9E9")
+        centered(title, Box(145, 28, regions["title"].x2-20, 102), 48, 20)
         if episode_tag:
-            panel(Box(1550,20,1820,110),"#F59E0B")
-            draw_fitted(d,episode_tag,self.box(Box(1560,32,1810,100)),self.font_path,self.p(22),self.p(14))
+            panel(regions["tag"], "#574533")
+            centered(episode_tag, Box(1560, 28, 1810, 102), 25, 14, "#FFC66B")
         for n,b in zip(ns,cards):
-            panel(b,STATES[n["state"]])
-            draw_fitted(d,n["state"].upper(),self.box(Box(b.x1+8,b.y1+12,b.x2-8,b.y1+55)),self.font_path,self.p(19),self.p(12),STATES[n["state"]])
+            panel(b, "#325370")
+            draw_aligned(d, n["state"].upper(), self.box(Box(b.x1+36,b.y1+8,b.x2-8,b.y1+54)),
+                         self.font_path, self.p(21), self.p(12), "#CEDEEE", left=True)
             device_box=Box(b.x1+12,b.y1+60,b.x2-12,b.y2-85)
             max_w,max_h=self.p(min(device_box.width,380)),self.p(min(device_box.height,300))
             info=self.catalog.resolve_device(n["device_id"],max(max_w,max_h))
@@ -97,22 +96,23 @@ class VideoRenderer:
                 x,y=self.p(device_box.cx)-dev.width//2,self.p(device_box.cy)-dev.height//2
                 assert_inside(Box(x,y,x+dev.width,y+dev.height),self.box(device_box),"device")
                 base.alpha_composite(dev,(x,y))
-            centered(n["label"],Box(b.x1+8,b.y2-80,b.x2-8,b.y2-10),32,13)
+            centered(n["label"],Box(b.x1+8,b.y2-80,b.x2-8,b.y2-10),37,13)
         for i,(x1,x2,y) in enumerate(links):
             active=all(n["state"] not in ("offline","fault") for n in ns[i:i+2])
             d.line((self.p(x1),self.p(y),self.p(x2),self.p(y)),fill="#06B6D4" if active else "#475569",width=self.p(4))
             if active and any(n["state"]=="comm" for n in ns[i:i+2]):
                 d.polygon([(self.p(x2),self.p(y)),(self.p(x2-12),self.p(y-7)),(self.p(x2-12),self.p(y+7))],fill="#06B6D4")
         if packet_label:
-            panel(Box(110,685,1810,765),"#F59E0B")
-            centered(packet_label,Box(130,695,1790,755),34,15)
-        panel(sub,"#38BDF8")
+            panel(regions["packet"], "#544431")
+            centered(packet_label,Box(130,695,1790,755),38,15,"#FFCA77")
+        if subtitle.strip():
+            panel(sub,"#294760")
         # Render at most two protected lines. Reject rather than silently cut text.
         lines=balance_two_lines(subtitle).splitlines() if subtitle.strip() else []
         if len(lines)>2:
             raise ValueError("subtitle exceeds two lines")
         resolved_font=check_glyphs(self.font_path,subtitle)
-        for size in range(self.p(36),self.p(16)-1,-2):
+        for size in range(self.p(42),self.p(16)-1,-2):
             font=ImageFont.truetype(resolved_font,size)
             ascent,descent=font.getmetrics()
             lh=ascent+descent+self.p(5)
@@ -120,7 +120,12 @@ class VideoRenderer:
                 break
         else:
             raise ValueError("subtitle exceeds safe region")
-        y=self.p(sub.cy)-len(lines)*lh//2
+        # Use one baseline for every highlighted run, including descenders.
+        y = self.p(sub.cy) - (len(lines)-1)*lh//2
+        if lines:
+            top = font.getbbox(lines[0], anchor="ls")[1]
+            bottom = font.getbbox(lines[-1], anchor="ls")[3]
+            y -= (top + bottom)//2
         for line in lines:
             parts=[x for x in _HIGHLIGHT_RE.split(line) if x]
             widths=[d.textlength(x,font=font) for x in parts]
@@ -128,10 +133,10 @@ class VideoRenderer:
                 raise ValueError("highlighted subtitle exceeds safe region")
             x=self.p(sub.cx)-sum(widths)/2
             for part,w in zip(parts,widths):
-                bbox=d.textbbox((x,y),part,font=font,anchor="lt")
+                bbox=d.textbbox((x,y),part,font=font,anchor="ls")
                 if part.strip():
                     assert_inside(Box(math.floor(bbox[0]),math.floor(bbox[1]),math.ceil(bbox[2]),math.ceil(bbox[3])),self.box(sub),"subtitle glyphs")
-                d.text((x,y),part,font=font,fill="#F59E0B" if part in _HIGHLIGHT_SET else "#F0F8FF",anchor="lt")
+                d.text((x,y),part,font=font,fill="#F59E0B" if part in _HIGHLIGHT_SET else "#F0F8FF",anchor="ls")
                 x+=w
             y+=lh
         if mascot:
@@ -139,7 +144,7 @@ class VideoRenderer:
                 m=source.convert("RGBA")
                 m.thumbnail((self.p(142),self.p(195)),Image.Resampling.LANCZOS)
                 base.alpha_composite(m,(self.p(1880)-m.width,self.p(1062)-m.height))
-        return base,cards,links,ns
+        return base.convert("RGB"),cards,links,ns
 
     def frame(self,prepared,t):
         base,cards,links,nodes=prepared
@@ -149,11 +154,12 @@ class VideoRenderer:
         frame=base.copy()
         d=ImageDraw.Draw(frame)
         for card,node in zip(cards,nodes):
-            b=self.box(card)
             state=node["state"]
             pulse=PULSE[state]
-            thickness=self.p(2+((1+math.sin(2*math.pi*pulse*t))*1.5 if pulse else 0))
-            d.rounded_rectangle((b.x1,b.y1,b.x2,b.y2),radius=self.p(12),outline=STATES[state],width=max(1,thickness))
+            # Animate only the status lamp, keeping the full card edge stable.
+            x, y = self.p(card.x1+20), self.p(card.y1+31)
+            radius = self.p(7 + (2*math.sin(2*math.pi*pulse*t) if pulse else 0))
+            d.ellipse((x-radius, y-radius, x+radius, y+radius), fill=STATES[state])
         u=(t*.75)%1
         progress=4*u**3 if u<.5 else 1-(-2*u+2)**3/2
         alpha=max(0,min(1,u/.14,(1-u)/.14))
@@ -175,7 +181,7 @@ class VideoRenderer:
                 frame.paste(Image.blend(original,colored,alpha),bounds[:2])
         assert_regions(self.width,self.height,occupied)
         self.checked_frames+=1
-        return frame.convert("RGB")
+        return frame
 
     def render_frame(self,out_png,**kwargs):
         path=Path(out_png)
@@ -204,7 +210,7 @@ class VideoRenderer:
         path.parent.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(dir=path.parent) as td, tempfile.TemporaryFile() as err:
             staged=Path(td)/"clip.mp4"
-            cmd=["ffmpeg","-nostdin","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{self.width}x{self.height}","-r",str(self.fps),"-i","-","-an","-c:v","libx264","-threads","4","-pix_fmt","yuv420p","-preset","fast","-movflags","+faststart",str(staged)]
+            cmd=["ffmpeg","-nostdin","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{self.width}x{self.height}","-r",str(self.fps),"-i","-","-an","-c:v","libx264","-threads","4","-pix_fmt","yuv420p","-preset","fast","-crf","17","-movflags","+faststart",str(staged)]
             proc=subprocess.Popen(cmd,stdin=subprocess.PIPE,stderr=err)
             expired=threading.Event()
             def terminate():

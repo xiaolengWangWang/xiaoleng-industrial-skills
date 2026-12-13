@@ -34,6 +34,10 @@ def fit_text(draw,text,box,font_path,preferred=40,minimum=20,index=0):
         font=ImageFont.truetype(resolved,size,index=index)
         lines=[]
         for paragraph in text.split("\n"):
+            # Most labels fit as-is. Avoid measuring every growing prefix.
+            if draw.textlength(paragraph, font=font) <= box.width:
+                lines.append(paragraph)
+                continue
             line=""
             for ch in paragraph:
                 candidate=line+ch
@@ -62,3 +66,14 @@ def draw_fitted(draw,text,box,font_path,preferred=40,minimum=20,fill="#F0F8FF"):
     for i,line in enumerate(lines):
         draw.text((box.x1,box.y1+i*line_h),line,font=font,fill=fill,anchor="lt")
     return lines
+
+
+def draw_aligned(draw, text, box, font_path, preferred, minimum, fill="#F0F8FF", *, left=False):
+    """Center the visible ink vertically, including mixed Latin and CJK lines."""
+    font, lines, step = fit_text(draw, text, box, font_path, preferred, minimum)
+    bounds = [draw.textbbox((0, i * step), line, font=font, anchor="ls")
+              for i, line in enumerate(lines)]
+    baseline = box.cy - (min(b[1] for b in bounds) + max(b[3] for b in bounds)) // 2
+    for i, (line, (x1, _, x2, _)) in enumerate(zip(lines, bounds)):
+        x = box.x1 - x1 if left else box.cx - (x1 + x2) // 2
+        draw.text((x, baseline + i * step), line, font=font, fill=fill, anchor="ls")

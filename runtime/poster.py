@@ -7,7 +7,7 @@ from PIL import Image,ImageDraw,ImageEnhance
 from .assets import AssetCatalog
 from .branding import assert_neutral,background
 from .layout import Box,grid,poster_regions,topology
-from .fonts import draw_fitted
+from .fonts import draw_fitted, draw_aligned, fit_text
 
 PRESETS={"16x9_4k":(3840,2160),"9x16_4k":(2160,3840),"1x1_card":(2160,2160)}
 STATES={"idle":"#64748B","running":"#10B981","comm":"#06B6D4","alarm":"#F59E0B","fault":"#EF4444","offline":"#475569"}
@@ -63,6 +63,30 @@ def _save(image,out):
         image.convert("RGB").save(staged,"PNG")
         os.link(staged,path)
 
+def _draw_points(draw, points, area, font_path):
+    # Measure every row before drawing so dense content can use a compact layout.
+    row_h = area.height // len(points)
+    if row_h >= 100:
+        rows = [Box(area.x1, area.y1+i*row_h, area.x2, area.y1+(i+1)*row_h)
+                for i in range(len(points))]
+        bodies = [Box(r.x1+150, r.y1+12, r.x2, r.y2-12) for r in rows]
+        try:
+            size = min(fit_text(draw, text, box, font_path, 68, 34)[0].size
+                       for text, box in zip(points, bodies))
+        except ValueError:
+            pass
+        else:
+            for i, (text, r, box) in enumerate(zip(points, rows, bodies), 1):
+                if i > 1:
+                    draw.line((r.x1, r.y1, r.x2, r.y1), fill="#304862", width=3)
+                draw_aligned(draw, f"{i:02}", Box(r.x1,r.y1,r.x1+108,r.y2),
+                             font_path, 62, 24, "#56DDE9")
+                draw_aligned(draw, text, box, font_path, size, 34, left=True)
+            return
+    body = "\n".join(f"{i}. {text}" for i, text in enumerate(points, 1))
+    draw_fitted(draw, body, area, font_path, 48, 22)
+
+
 def render_poster(assets_root,out_png,knowledge,nodes,*,font_path,spec="16x9_4k",mode="channel",background_path=None):
     width,height=PRESETS[spec]
     title,subtitle,version,scope=(_text(knowledge[k]) for k in ("title","subtitle","version","scope"))
@@ -75,32 +99,41 @@ def render_poster(assets_root,out_png,knowledge,nodes,*,font_path,spec="16x9_4k"
     catalog=AssetCatalog(assets_root)
     if mode=="enterprise":assert_neutral(knowledge,nodes)
     im=background(catalog,(width,height),mode,image_mode="RGBA",background_path=background_path)
+    if mode == "channel":
+        im = Image.blend(im, Image.new("RGBA", im.size, "#061224"), .56)
     draw=ImageDraw.Draw(im)
     def panel(b):
-        draw.rounded_rectangle((b.x1,b.y1,b.x2,b.y2),radius=20,fill="#102039",outline="#38BDF8",width=3)
+        draw.rounded_rectangle((b.x1,b.y1,b.x2,b.y2),radius=20,fill="#102039",outline="#304862",width=3)
     def inset(b,p=35): return Box(b.x1+p,b.y1+p,b.x2-p,b.y2-p)
     h=regions["header"]
-    draw_fitted(draw,title,Box(h.x1,h.y1,h.x2,h.y1+145),font_path,80,32)
-    draw_fitted(draw,subtitle,Box(h.x1,h.y1+155,h.x2,h.y2),font_path,48,24)
+    draw_aligned(draw, title, Box(h.x1,h.y1,h.x2,h.y1+175), font_path, 112, 32, left=True)
+    draw_aligned(draw, subtitle, Box(h.x1,h.y1+180,h.x2,h.y2), font_path, 62, 24, "#72E5F2", left=True)
     d=regions["devices"]
     panel(d)
-    for node,card in zip(nodes,grid(inset(d),len(nodes),min(3,len(nodes)),gap=24,min_width=170,min_height=165)):
+    cols = 2 if len(nodes) == 4 else min(3, len(nodes))
+    cards = grid(inset(d), len(nodes), cols, gap=24, min_width=170, min_height=165)
+    remainder = len(nodes) % cols
+    if remainder:
+        shift = (cards[cols-1].x2 - cards[-1].x2) // 2
+        cards[-remainder:] = [Box(b.x1+shift,b.y1,b.x2+shift,b.y2) for b in cards[-remainder:]]
+    for node,card in zip(nodes,cards):
         color=STATES[node["state"]]
-        draw.rounded_rectangle((card.x1,card.y1,card.x2,card.y2),radius=12,fill="#182D49",outline=color,width=4)
-        max_w,max_h=card.width-24,card.height*2//3
+        draw.rounded_rectangle((card.x1,card.y1,card.x2,card.y2),radius=12,fill="#182D49",outline="#294660",width=3)
+        max_w,max_h=card.width-36,card.height*2//3
+        top = card.y1 + max(8, card.height//12)
         res=catalog.resolve_device(node["device_id"],max(max_w,max_h))
         with Image.open(res["path"]) as source:
             dev=prepare_device_image(source,res,node["state"],(max_w,max_h))
-            im.alpha_composite(dev,(card.cx-dev.width//2,card.y1+8+(max_h-dev.height)//2))
-        label_box=Box(card.x1+12,card.y1+max_h+10,card.x2-12,card.y2-10)
-        draw_fitted(draw,node["label"],label_box,font_path,36,18)
+            im.alpha_composite(dev,(card.cx-dev.width//2,top+(max_h-dev.height)//2))
+        label_box=Box(card.x1+12,top+max_h,card.x2-12,card.y2-10)
+        draw_aligned(draw, node["label"], label_box, font_path, 58, 18)
+        draw.rounded_rectangle((card.cx-58,card.y2-8,card.cx+58,card.y2), radius=4, fill=color)
     p=regions["points"]
     panel(p)
-    body="\n".join(f"{i}. {text}" for i,text in enumerate(points,1))
-    draw_fitted(draw,body,inset(p),font_path,48,22)
+    _draw_points(draw, points, inset(p), font_path)
     f=regions["footer"]
     footer="适用范围："+scope+"\n版本："+version+"\n参考依据："+" | ".join(refs)
-    draw_fitted(draw,footer,f,font_path,32,18)
+    draw_fitted(draw,footer,f,font_path,40,18,"#D4E3F2")
     _save(im,out_png)
     return {"path":str(out_png),"size":(width,height),"spec":spec,"points_rendered":len(points),"references_rendered":len(refs)}
 

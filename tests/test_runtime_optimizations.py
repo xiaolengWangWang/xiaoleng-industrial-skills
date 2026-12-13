@@ -188,5 +188,52 @@ class TestRuntimeOptimizations(unittest.TestCase):
             self.assertEqual(spy.call_count, 1)
 
 
+@unittest.skipUnless(Path(FONT).is_file(), "font unavailable")
+class TestPresentation(unittest.TestCase):
+    def test_dense_points_keep_all_text(self):
+        from runtime.poster import _draw_points
+        draw = ImageDraw.Draw(Image.new("RGB", (600, 380)))
+        points = ["PLC", "网关", "RS-485", "Modbus", "CRC"]
+        with mock.patch.object(draw, "text", wraps=draw.text) as paint:
+            _draw_points(draw, points, Box(0, 0, 600, 380), FONT)
+        self.assertEqual([call.args[1] for call in paint.call_args_list],
+                         [f"{i}. {value}" for i, value in enumerate(points, 1)])
+
+    def test_mixed_script_runs_share_baseline(self):
+        from runtime.video import VideoRenderer
+        renderer = VideoRenderer(DEFAULT_ASSETS, font_path=FONT)
+        original = ImageDraw.ImageDraw.text
+        runs = {}
+        def record(draw, xy, text, *args, **kwargs):
+            if text in ("读取", "PLC", "数据"):
+                runs[text] = (xy[1], kwargs.get("anchor"))
+            return original(draw, xy, text, *args, **kwargs)
+        with mock.patch.object(ImageDraw.ImageDraw, "text", record):
+            renderer.prepare(title="FC03", episode_tag="", mode="enterprise",
+                             nodes=[dict(device_id="gateway", label="网关")],
+                             subtitle="读取PLC数据", packet_label="")
+        self.assertEqual(set(runs), {"读取", "PLC", "数据"})
+        self.assertEqual(len(set(runs.values())), 1)
+        self.assertEqual(runs["PLC"][1], "ls")
+
+    def test_animation_leaves_offline_links_and_base_unchanged(self):
+        from runtime.video import VideoRenderer
+        renderer = VideoRenderer(DEFAULT_ASSETS, font_path=FONT)
+        nodes = [dict(device_id="plc", label="PLC", state="comm"),
+                 dict(device_id="gateway", label="网关", state="offline")]
+        scene = renderer.prepare(title="FC03", episode_tag="", nodes=nodes,
+                                 mode="enterprise", subtitle="", packet_label="")
+        base, cards, links, _ = scene
+        original = base.tobytes()
+        frame = renderer.frame(scene, 2/3)
+        self.assertEqual(frame.mode, "RGB")
+        self.assertEqual(base.tobytes(), original)
+        x1, x2, y = links[0]
+        region = (x1, y-10, x2, y+10)
+        self.assertEqual(frame.crop(region).tobytes(), base.crop(region).tobytes())
+        self.assertNotEqual(frame.getpixel((cards[0].x1+20, cards[0].y1+31)),
+                            base.getpixel((cards[0].x1+20, cards[0].y1+31)))
+
+
 if __name__ == "__main__":
     unittest.main()
