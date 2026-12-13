@@ -9,21 +9,29 @@ def cmap(path,index):
     with TTFont(path,fontNumber=index,lazy=True) as font:
         return frozenset(font.getBestCmap() or {})
 
-def font_for(path,size,text,index=0):
-    path=str(Path(path).resolve(strict=True))
-    if type(size) is not int or size<1:
-        raise ValueError("invalid font size")
-    missing=sorted({ch for ch in text if not ch.isspace() and ord(ch) not in cmap(path,index)})
+def check_glyphs(path,text,index=0):
+    resolved=str(Path(path).resolve(strict=True))
+    covered=cmap(resolved,index)
+    missing=sorted({ch for ch in text if not ch.isspace() and ord(ch) not in covered})
     if missing:
         raise ValueError(f"missing glyphs: {missing}")
-    return ImageFont.truetype(path,size,index=index)
+    return resolved
+
+def font_for(path,size,text,index=0):
+    resolved=check_glyphs(path,text,index)
+    if type(size) is not int or size<1:
+        raise ValueError("invalid font size")
+    return ImageFont.truetype(resolved,size,index=index)
 
 def fit_text(draw,text,box,font_path,preferred=40,minimum=20,index=0):
     """Wrap losslessly and reject overflow. Return font, lines, measured height."""
     if not isinstance(text,str) or not text.strip():
         raise ValueError("text is required")
+    resolved=check_glyphs(font_path,text,index)
     for size in range(preferred,minimum-1,-2):
-        font=font_for(font_path,size,text,index)
+        if type(size) is not int or size<1:
+            raise ValueError("invalid font size")
+        font=ImageFont.truetype(resolved,size,index=index)
         lines=[]
         for paragraph in text.split("\n"):
             line=""
