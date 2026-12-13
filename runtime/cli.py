@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from .assets import AssetCatalog
+from .assets import AssetCatalog,DEFAULT_BACKGROUND
 from .asset_store import DEFAULT_ASSETS, restore
 from .contracts import validate,validate_handoff
 from .poster import render_poster,export_svg
@@ -48,7 +48,9 @@ def export_draft(job,out,assets_root=DEFAULT_ASSETS,*,font_path=None,poster=Fals
     if poster:
         for spec in ("16x9_4k","9x16_4k","1x1_card"):
             name=f"{spec}.png"
-            render_poster(assets_root,out/name,knowledge,assets["nodes"],font_path=font_path,spec=spec,mode=assets["mode"])
+            bg_cfg=assets["background"]["local_path"]
+            spec_bg=None if (spec=="9x16_4k" and bg_cfg==DEFAULT_BACKGROUND) else bg_cfg
+            render_poster(assets_root,out/name,knowledge,assets["nodes"],font_path=font_path,spec=spec,mode=assets["mode"],background_path=spec_bg)
             artifacts[spec]=name
         export_svg(out/"diagram.svg",knowledge["title"],assets["nodes"],knowledge["scope"],mode=assets["mode"])
         artifacts["svg"]="diagram.svg"

@@ -39,6 +39,7 @@ def validate_handoff(knowledge,assets,storyboard,timeline,catalog):
     canvas=assets["canvas"]
     if (canvas["width"],canvas["height"]) not in ((1920,1080),(2560,1440),(3840,2160)):
         raise ValueError("canvas mismatch")
+    catalog.resolve_background(assets["background"]["local_path"])
     if assets["mascot"]:
         mascot=assets["mascot"]
         if mascot["local_path"]!=f"assets/characters/{mascot['mascot_id']}.png":
@@ -50,6 +51,12 @@ def validate_handoff(knowledge,assets,storyboard,timeline,catalog):
     ids={node["device_id"] for node in normalized}
     if len(ids)!=len(normalized):
         raise ValueError("duplicate asset IDs in manifest")
+    canonical_ids={}
+    for node in normalized:
+        canonical=catalog.canonical_device_id(node["device_id"])
+        if canonical in canonical_ids:
+            raise ValueError(f"duplicate canonical device in manifest: {node['device_id']} -> {canonical}")
+        canonical_ids[canonical]=node["device_id"]
     hd=0
     for node in assets["nodes"]:
         registered=catalog.resolve_device(node["asset_id"],320)

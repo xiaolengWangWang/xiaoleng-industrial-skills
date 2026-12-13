@@ -36,9 +36,9 @@ def frame_schedule(timeline,fps):
         raise ValueError("missing tail")
     return count,cover,intervals
 
-def _cover(renderer,knowledge,mode):
+def _cover(renderer,knowledge,mode,*,background_path=None):
     # Neutral cover uses registered background, never a generated brand claim.
-    im=background(renderer.catalog,(renderer.width,renderer.height),mode)
+    im=background(renderer.catalog,(renderer.width,renderer.height),mode,background_path=background_path)
     draw=ImageDraw.Draw(im)
     b=renderer.box(Box(140,180,1780,900))
     draw.rounded_rectangle((b.x1,b.y1,b.x2,b.y2),radius=renderer.p(25),fill="#102039")
@@ -63,7 +63,8 @@ def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
     resolution=next(name for name,dim in PRESETS.items() if dim==(a["canvas"]["width"],a["canvas"]["height"]))
     renderer=VideoRenderer(assets_root,font_path=font_path,resolution=resolution,fps=fps)
     count,cover,intervals=frame_schedule(t,fps)
-    intro=_cover(renderer,k,a["mode"])
+    bg_path=a["background"]["local_path"]
+    intro=_cover(renderer,k,a["mode"],background_path=bg_path)
     nodes={n["asset_id"]:n for n in a["nodes"]}
     mascot=a["mascot"]["mascot_id"] if a["mascot"] else None
     current_index=-1
@@ -81,7 +82,7 @@ def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
             shot=s["shots"][index]
             cache[active]=renderer.prepare(title=shot["title"],episode_tag="",nodes=[nodes[n] for n in shot["asset_ids"]],
                 subtitle=t["cues"][index]["display"] if active else "",packet_label=shot["packet_label"] if active else "",
-                mode=a["mode"],mascot_id=mascot)
+                mode=a["mode"],mascot_id=mascot,background_path=bg_path)
         return renderer.frame(cache[active],max(0,i-intervals[index][0])/fps)
     output=Path(output)
     if output.exists() or output.is_symlink():
