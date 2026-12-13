@@ -1,0 +1,276 @@
+{
+  "knowledge": {
+    "schema_version": "1.0",
+    "slug": "modbus_fc03_walkthrough",
+    "title": "Modbus FC03 读保持寄存器",
+    "subtitle": "从一问一答中读出两个数值",
+    "version": "Modbus Application Protocol V1.1b3",
+    "scope": "RTU 单播示例，按无符号整数解读，未做量程换算",
+    "points": [
+      "网关向 1 号站发送功能码 03。",
+      "起始地址为 0，连续读取 2 个寄存器。",
+      "响应中的 04 表示有 4 个数据字节。",
+      "每两个字节组成一个值，本例为 100 和 200。",
+      "请求和响应分别校验 CRC，低字节在前。"
+    ],
+    "references": [
+      "https://www.modbus.org/modbus-specifications"
+    ]
+  },
+  "assets": {
+    "schema_version": "1.0",
+    "mode": "channel",
+    "canvas": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 30
+    },
+    "background": {
+      "local_path": "assets/backgrounds/cover_bg_industrial_16x9.jpg",
+      "resolution": "1376x768"
+    },
+    "mascot": {
+      "mascot_id": "mascot_01",
+      "local_path": "assets/characters/mascot_01.png",
+      "canvas_size": "640x880",
+      "placement": {
+        "max_height_px": 195,
+        "bottom_y": 1062,
+        "right_x": 1880
+      }
+    },
+    "nodes": [
+      {
+        "asset_id": "plc",
+        "display_name": "PLC",
+        "category": "自动化",
+        "availability_status": "available",
+        "resolution_tier": "hd_1024",
+        "state": "comm",
+        "state_color": "#06B6D4",
+        "local_path": "assets/devices/plc.png"
+      },
+      {
+        "asset_id": "gateway",
+        "display_name": "网关",
+        "category": "自动化",
+        "availability_status": "available",
+        "resolution_tier": "hd_1024",
+        "state": "running",
+        "state_color": "#10B981",
+        "local_path": "assets/devices/gateway.png"
+      }
+    ],
+    "resolution_audit": {
+      "hd_1024_count": 2,
+      "legacy_count": 0,
+      "needs_upscale_caution": false
+    }
+  },
+  "storyboard": {
+    "schema_version": "1.0",
+    "knowledge_slug": "modbus_fc03_walkthrough",
+    "pacing": "standard",
+    "shots": [
+      {
+        "kind": "topology",
+        "title": "确定读取目标",
+        "caption": "网关要从一号站读取两个保持寄存器。",
+        "packet_label": "Modbus RTU",
+        "asset_ids": [
+          "gateway"
+        ],
+        "fields": [
+          {
+            "label": "发起方",
+            "value": "网关"
+          },
+          {
+            "label": "目标站号",
+            "value": "01",
+            "focus": true
+          },
+          {
+            "label": "功能码",
+            "value": "03",
+            "focus": true
+          },
+          {
+            "label": "操作",
+            "value": "读取"
+          }
+        ]
+      },
+      {
+        "kind": "topology",
+        "title": "拆解请求",
+        "caption": "从地址零开始，连续读取两个寄存器。",
+        "packet_label": "01 03 00 00 00 02 C4 0B",
+        "asset_ids": [
+          "gateway",
+          "plc"
+        ],
+        "fields": [
+          {
+            "label": "站号",
+            "value": "01"
+          },
+          {
+            "label": "功能码",
+            "value": "03"
+          },
+          {
+            "label": "起始地址",
+            "value": "00 00",
+            "focus": true
+          },
+          {
+            "label": "寄存器数量",
+            "value": "00 02",
+            "focus": true
+          },
+          {
+            "label": "CRC",
+            "value": "C4 0B"
+          }
+        ]
+      },
+      {
+        "kind": "topology",
+        "title": "检查响应",
+        "caption": "第三个字节是四，表示后面有四个数据字节。",
+        "packet_label": "01 03 04 00 64 00 C8 BA 7A",
+        "asset_ids": [
+          "plc",
+          "gateway"
+        ],
+        "fields": [
+          {
+            "label": "站号",
+            "value": "01"
+          },
+          {
+            "label": "功能码",
+            "value": "03"
+          },
+          {
+            "label": "数据字节数",
+            "value": "04",
+            "focus": true
+          },
+          {
+            "label": "第一个值",
+            "value": "00 64"
+          },
+          {
+            "label": "第二个值",
+            "value": "00 C8"
+          },
+          {
+            "label": "CRC",
+            "value": "BA 7A"
+          }
+        ]
+      },
+      {
+        "kind": "topology",
+        "title": "换算数值",
+        "caption": "按无符号整数解读，两个值分别是一百和两百。",
+        "packet_label": "16 位无符号整数",
+        "asset_ids": [
+          "gateway"
+        ],
+        "fields": [
+          {
+            "label": "地址 0",
+            "value": "00 64"
+          },
+          {
+            "label": "十进制",
+            "value": "100",
+            "focus": true
+          },
+          {
+            "label": "地址 1",
+            "value": "00 C8"
+          },
+          {
+            "label": "十进制",
+            "value": "200",
+            "focus": true
+          }
+        ]
+      },
+      {
+        "kind": "outro",
+        "title": "复核结果",
+        "caption": "核对站号、功能码、字节数和校验码，再使用数据。",
+        "packet_label": "本例请求与响应匹配",
+        "asset_ids": [
+          "gateway"
+        ],
+        "fields": [
+          {
+            "label": "站号",
+            "value": "01"
+          },
+          {
+            "label": "功能码",
+            "value": "03"
+          },
+          {
+            "label": "数据长度",
+            "value": "4 字节"
+          },
+          {
+            "label": "请求 CRC",
+            "value": "C4 0B",
+            "focus": true
+          },
+          {
+            "label": "响应 CRC",
+            "value": "BA 7A",
+            "focus": true
+          }
+        ]
+      }
+    ]
+  },
+  "timeline": {
+    "schema_version": "1.0",
+    "duration_s": 41,
+    "delivery_mode": "silent_srt",
+    "cues": [
+      {
+        "start_s": 0.8,
+        "end_s": 8,
+        "display": "网关要从一号站读取两个保持寄存器。",
+        "tts": "网关要从一号站读取两个保持寄存器。"
+      },
+      {
+        "start_s": 8.8,
+        "end_s": 16,
+        "display": "从地址零开始，连续读取两个寄存器。",
+        "tts": "从地址零开始，连续读取两个寄存器。"
+      },
+      {
+        "start_s": 16.8,
+        "end_s": 24,
+        "display": "第三个字节是四，表示后面有四个数据字节。",
+        "tts": "第三个字节是四，表示后面有四个数据字节。"
+      },
+      {
+        "start_s": 24.8,
+        "end_s": 32,
+        "display": "按无符号整数解读，两个值分别是一百和两百。",
+        "tts": "按无符号整数解读，两个值分别是一百和两百。"
+      },
+      {
+        "start_s": 32.8,
+        "end_s": 40,
+        "display": "核对站号、功能码、字节数和校验码，再使用数据。",
+        "tts": "核对站号、功能码、字节数和校验码，再使用数据。"
+      }
+    ]
+  }
+}

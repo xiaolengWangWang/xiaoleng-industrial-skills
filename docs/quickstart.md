@@ -62,3 +62,24 @@ python scripts/reference_modbus_intro_v10.py --preview-only --out-dir ./out
 ```
 
 预览用于检查封面、分镜、立绘和字幕。需要有声成片时，在配套运行版本中提供真实逐句 WAV。正式成片的复核见[验证与发布](verification.md)。
+
+## 生成五镜头图文讲解
+
+[FC03 完整示例](../examples/modbus_fc03_walkthrough.json) 用同一组请求和响应生成知识海报、字段详解图和 41 秒无声字幕视频。先设置 `XIAOLENG_FONT_PATH` 指向支持中文的字体文件，输出目录需为新目录。
+
+```sh
+python3 -m runtime.cli draft examples/modbus_fc03_walkthrough.json --poster --font "$XIAOLENG_FONT_PATH" --out fc03-images
+python3 -m runtime.cli episode examples/modbus_fc03_walkthrough.json --font "$XIAOLENG_FONT_PATH" --out fc03-video
+python3 -m runtime.cli inspect fc03-video
+```
+
+在 `storyboard.shots` 的任一镜头中加入可选的 `fields`，按展示顺序填写 1 至 6 个字段。每个字段必须有名称和数值，数值使用字符串以保留前导零。将正在讲解的字段设为 `"focus": true`，图片和视频就会用金色下划线标出它。
+
+```json
+"fields": [
+  {"label": "功能码", "value": "03"},
+  {"label": "数据字节数", "value": "04", "focus": true}
+]
+```
+
+`draft --poster` 会将有字段的镜头按原序号汇总为 `details_1.png` 等，每页最多五个镜头。字段和报文由作者提供，渲染器不推断协议含义。示例测试会核对报文字节、CRC 和解码值。

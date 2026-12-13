@@ -5,7 +5,7 @@ from pathlib import Path
 from .assets import AssetCatalog,DEFAULT_BACKGROUND
 from .asset_store import DEFAULT_ASSETS, restore
 from .contracts import validate,validate_handoff
-from .poster import render_poster,export_svg
+from .poster import render_poster,export_svg,render_story_sheet
 from .engine_v10_1.v10_1_tts import ShotTiming,compile_tts_text
 from .engine_v10_1.v10_2_srt_writer import export_dual_srt
 
@@ -52,6 +52,13 @@ def export_draft(job,out,assets_root=DEFAULT_ASSETS,*,font_path=None,poster=Fals
             spec_bg=None if (spec=="9x16_4k" and bg_cfg==DEFAULT_BACKGROUND) else bg_cfg
             render_poster(assets_root,out/name,knowledge,assets["nodes"],font_path=font_path,spec=spec,mode=assets["mode"],background_path=spec_bg)
             artifacts[spec]=name
+        detailed = [(i, shot) for i, shot in enumerate(job["storyboard"]["shots"], 1)
+                    if shot.get("fields")]
+        for start in range(0, len(detailed), 5):
+            key = f"details_{start//5+1}"
+            render_story_sheet(out/(key+".png"), knowledge, detailed[start:start+5],
+                               font_path=font_path, mode=assets["mode"])
+            artifacts[key] = key+".png"
         export_svg(out/"diagram.svg",knowledge["title"],assets["nodes"],knowledge["scope"],mode=assets["mode"])
         artifacts["svg"]="diagram.svg"
     result={"contract":checked,"artifacts":artifacts,"status":"draft","delivery_mode":"silent_srt","release_eligible":False,

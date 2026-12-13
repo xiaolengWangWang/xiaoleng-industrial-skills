@@ -11,7 +11,7 @@ from .assets import AssetCatalog
 from .branding import assert_neutral,background
 from .fonts import check_glyphs,draw_aligned
 from .layout import Box,topology,assert_regions,assert_inside
-from .poster import normalize_nodes,prepare_device_image,STATES
+from .poster import normalize_nodes,prepare_device_image,STATES,draw_fields
 from .engine_v10_1.v10_2_srt_writer import balance_two_lines
 from .engine_v10_1.v10_2_release_gate import probe_mp4_g05
 
@@ -44,12 +44,12 @@ class VideoRenderer:
     def box(self,b):
         return Box(*(self.p(v) for v in (b.x1,b.y1,b.x2,b.y2)))
 
-    def prepare(self,*,title,episode_tag,nodes,subtitle,packet_label,mode="channel",mascot_id=None,background_path=None):
+    def prepare(self,*,title,episode_tag,nodes,subtitle,packet_label,mode="channel",mascot_id=None,background_path=None,fields=None):
         if mode not in ("channel","enterprise"):
             raise ValueError("invalid mode")
         if mode=="enterprise":
             if episode_tag: raise ValueError("enterprise mode requires neutral empty episode tag")
-            assert_neutral(title,nodes,subtitle,packet_label)
+            assert_neutral(title,nodes,subtitle,packet_label,fields)
         ns=normalize_nodes(nodes)
         cards,links=topology(len(ns))
         # A sparse topology must leave visible space for communication, not
@@ -65,6 +65,7 @@ class VideoRenderer:
                  "subtitle":sub,**{f"card_{i}":b for i,b in enumerate(cards)}}
         if episode_tag: regions["tag"]=Box(1550,20,1820,110)
         if packet_label: regions["packet"]=Box(110,685,1810,765)
+        if fields: regions["fields"]=Box(110,778,1810,852)
         if mascot: regions["mascot"]=Box(1738,867,1880,1062)
         assert_regions(self.width,self.height,{k:self.box(b) for k,b in regions.items()},gap=self.p(12))
         self.checked_static_layouts+=1
@@ -105,6 +106,8 @@ class VideoRenderer:
         if packet_label:
             panel(regions["packet"], "#544431")
             centered(packet_label,Box(130,695,1790,755),38,15,"#FFCA77")
+        if fields:
+            draw_fields(d, fields, self.box(regions["fields"]), self.font_path, self.scale)
         if subtitle.strip():
             panel(sub,"#294760")
         # Render at most two protected lines. Reject rather than silently cut text.

@@ -161,3 +161,49 @@ def export_svg(out_svg,title,nodes,scope,*,mode="channel"):
     with path.open("x",encoding="utf-8") as stream:
         stream.write("\n".join(lines))
     return str(path)
+
+
+def draw_fields(draw, fields, area, font_path, scale=1):
+    """Draw the same ordered label/value pairs in a shot and its reference sheet."""
+    cells = grid(area, len(fields), len(fields), gap=round(10*scale),
+                 min_width=round(100*scale), min_height=round(64*scale))
+    pad = round(6*scale)
+    for cell, field in zip(cells, fields):
+        draw.rounded_rectangle((cell.x1, cell.y1, cell.x2, cell.y2),
+                               radius=round(10*scale), fill="#182F49")
+        draw_aligned(draw, field["label"], Box(cell.x1+pad, cell.y1, cell.x2-pad, cell.cy),
+                     font_path, round(23*scale), round(12*scale), "#99CEDF")
+        draw_aligned(draw, field["value"], Box(cell.x1+pad, cell.cy, cell.x2-pad, cell.y2),
+                     font_path, round(31*scale), round(13*scale), "#FFCE80")
+        if field.get("focus"):
+            draw.line((cell.x1+pad, cell.y2-2, cell.x2-pad, cell.y2-2),
+                      fill="#FFBB53", width=round(3*scale))
+
+
+def render_story_sheet(out_png, knowledge, shots, *, font_path, mode="channel"):
+    """Render up to five detailed shots on a landscape reference sheet."""
+    if mode == "enterprise":
+        assert_neutral(knowledge, shots)
+    if not 1 <= len(shots) <= 5:
+        raise ValueError("expected one to five shots per sheet")
+    im = Image.new("RGB", (3840, 2160), "#081528")
+    draw = ImageDraw.Draw(im)
+    draw_aligned(draw, knowledge["title"], Box(110, 50, 3730, 205),
+                 font_path, 94, 34, left=True)
+    draw_aligned(draw, knowledge["scope"], Box(110, 205, 3730, 300),
+                 font_path, 46, 24, "#75DFED", left=True)
+    rows = grid(Box(100, 340, 3740, 1970), len(shots), 1, gap=20)
+    for row, (number, shot) in zip(rows, shots):
+        y = row.cy
+        draw.rounded_rectangle((row.x1,row.y1,row.x2,row.y2), radius=24, fill="#102039")
+        draw_aligned(draw, f"{number:02}", Box(125,y-95,255,y+95), font_path, 72, 36, "#52E0E5")
+        draw_aligned(draw, shot["title"], Box(290,y-119,1430,y-19), font_path, 58, 26, left=True)
+        draw_aligned(draw, shot["caption"], Box(290,y-10,1430,y+122), font_path, 42, 23,
+                     "#C8DEEF", left=True)
+        if shot["packet_label"]:
+            draw_aligned(draw, shot["packet_label"], Box(1490,y-136,3700,y-46),
+                         font_path, 48, 22, "#EDF7FF", left=True)
+        draw_fields(draw, shot["fields"], Box(1490,y-35,3700,y+125), font_path, 1.65)
+    draw_aligned(draw, knowledge["version"], Box(110,2000,3730,2110),
+                 font_path, 42, 24, "#99CEDF", left=True)
+    _save(im, out_png)

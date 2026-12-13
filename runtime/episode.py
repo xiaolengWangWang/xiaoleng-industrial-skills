@@ -9,7 +9,7 @@ from .assets import AssetCatalog
 from .branding import background
 from .contracts import validate_handoff
 from .video import VideoRenderer,PRESETS
-from .fonts import draw_fitted
+from .fonts import draw_fitted, draw_aligned
 from .layout import Box
 from .audio import mux_audio
 from .narration import assemble_cues,build_measured_job
@@ -45,6 +45,23 @@ def _cover(renderer,knowledge,mode,*,background_path=None):
     for text,box,size in [(knowledge["title"],Box(200,245,1720,485),70),(knowledge["subtitle"],Box(200,510,1720,670),42),(knowledge["version"],Box(200,720,1720,850),30)]:
         draw_fitted(draw,text,renderer.box(box),renderer.font_path,renderer.p(size),renderer.p(18))
     return im
+
+def _chapter(renderer, base, shots, index):
+    draw = ImageDraw.Draw(base)
+    p = renderer.p
+    width = 1700 / len(shots)
+    for i, shot in enumerate(shots):
+        x = 110 + i*width
+        label = f"{i+1:02}  {shot['title']}"
+        area = renderer.box(Box(round(x+5), 118, round(x+width-5), 166))
+        color = "#6CE6EC" if i == index else "#C1D1E4"
+        try:
+            draw_aligned(draw, label, area, renderer.font_path, p(25), p(16), color)
+        except ValueError:
+            # A long title remains available in its own shot header.
+            draw_aligned(draw, f"{i+1:02}", area, renderer.font_path, p(25), p(16), color)
+        draw.line((p(x+6),p(173),p(x+width-6),p(173)), fill="#33526C", width=p(4))
+
 
 def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
     if not isinstance(job,dict) or set(job)!={"knowledge","assets","storyboard","timeline"}:
@@ -82,8 +99,18 @@ def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
             shot=s["shots"][index]
             cache[active]=renderer.prepare(title=shot["title"],episode_tag="",nodes=[nodes[n] for n in shot["asset_ids"]],
                 subtitle=t["cues"][index]["display"] if active else "",packet_label=shot["packet_label"] if active else "",
-                mode=a["mode"],mascot_id=mascot,background_path=bg_path)
-        return renderer.frame(cache[active],max(0,i-intervals[index][0])/fps)
+                mode=a["mode"],mascot_id=mascot,background_path=bg_path,
+                fields=shot.get("fields") if active else None)
+            _chapter(renderer, cache[active][0], s["shots"], index)
+        start, end = intervals[index]
+        frame = renderer.frame(cache[active], max(0,i-start)/fps)
+        progress = max(0, min(1, (i-start+1)/(end-start)))
+        p = renderer.p
+        width = 1700 / len(intervals)
+        x = 110 + index*width + 6
+        draw = ImageDraw.Draw(frame)
+        draw.line((p(x),p(173),p(x+(width-12)*progress),p(173)), fill="#50DFEB", width=p(5))
+        return frame
     output=Path(output)
     if output.exists() or output.is_symlink():
         raise FileExistsError(output)
