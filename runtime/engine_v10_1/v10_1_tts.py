@@ -20,6 +20,30 @@ TTS_REPLACEMENTS: List[Tuple[str, str]] = [
     (r"(?i)\bFC15\b", "F C 十五"),
     (r"(?i)\bFC16\b", "F C 十六"),
     (r"(?<![0-9.])2\s*字节", "两字节"),
+    # S7 (longer patterns first to avoid dash readouts or prefix splitting)
+    (r"(?i)\bISO-on-TCP\b", "I S O on T C P"),
+    (r"(?i)\bS7-?1500\b", "S 七 一五零零"),
+    (r"(?i)\bS7-?1200\b", "S 七 一二零零"),
+    (r"(?i)\bS7-?300\b", "S 七 三百"),
+    (r"(?i)\bS7-?400\b", "S 七 四百"),
+    (r"(?i)\bTPKT\b", "T P K T"),
+    (r"(?i)\bCOTP\b", "C O T P"),
+    (r"(?i)\bTSAP\b", "T S A P"),
+    (r"(?i)\bS7\b", "S 七"),
+    # OPC UA
+    (r"(?i)\bOPC\s*UA\b", "O P C U A"),
+    (r"(?i)\bopc\.tcp\b", "O P C 点 T C P"),
+    (r"(?i)\bNodeId\b", "节点 I D"),
+    # PROFINET
+    (r"(?i)\bPROFINET\b", "普罗菲内特"),
+    (r"(?i)\bGSDML\b", "G S D M L"),
+    (r"(?i)\bGSD\b", "G S D"),
+    # EtherCAT
+    (r"(?i)\bEtherCAT\b", "以撒凯特"),
+    (r"(?i)\bWKC\b", "W K C"),
+    (r"(?i)\bESI\b", "E S I"),
+    (r"(?i)\bPDO\b", "P D O"),
+    (r"(?i)\bSDO\b", "S D O"),
 ]
 
 _DIGIT_ZH = str.maketrans("0123456789", "零一二三四五六七八九")
@@ -32,16 +56,15 @@ def _hex_byte_to_tts(byte_str: str) -> str:
 
 def compile_tts_text(display_text: str) -> str:
     """Converts standard engineering display text into Jianying anti-mispronunciation TTS text."""
-    out = display_text
-    for pattern, repl in TTS_REPLACEMENTS:
-        out = re.sub(pattern.replace(r"\b", r"(?<![A-Za-z0-9_])", 1).removesuffix(r"\b") + (r"(?![A-Za-z0-9_])" if pattern.endswith(r"\b") else ""), repl, out) if pattern.startswith(r"(?i)\b") else re.sub(pattern, repl, out)
-
-    # Break consecutive hex byte sequences (3+ bytes like '01 10 00 00 00 02') with pauses
+    # Break consecutive hex byte sequences (3+ bytes like '01 10 00 00 00 02') before term
+    # replacements so valid two-digit hex bytes (e.g., DB/DC) cannot split a frame sequence.
     def _repl_hex(m: re.Match) -> str:
         tokens = m.group(0).split()
         return "、".join(_hex_byte_to_tts(t) for t in tokens)
 
-    out = re.sub(r"(?<![A-Za-z0-9_])(?:[0-9A-Fa-f]{2}[ \t]+){2,}[0-9A-Fa-f]{2}(?![A-Za-z0-9_])", _repl_hex, out)
+    out = re.sub(r"(?<![A-Za-z0-9_])(?:[0-9A-Fa-f]{2}[ \t]+){2,}[0-9A-Fa-f]{2}(?![A-Za-z0-9_])", _repl_hex, display_text)
+    for pattern, repl in TTS_REPLACEMENTS:
+        out = re.sub(pattern.replace(r"\b", r"(?<![A-Za-z0-9_])", 1).removesuffix(r"\b") + (r"(?![A-Za-z0-9_])" if pattern.endswith(r"\b") else ""), repl, out) if pattern.startswith(r"(?i)\b") else re.sub(pattern, repl, out)
     return out
 
 def estimate_units(text: str) -> float:
