@@ -9,8 +9,10 @@ from .v10_1_tts import ShotTiming
 
 ORPHAN_PUNCT = set("，。！？、：；）】》,.!?;:")
 ATOMIC_PHRASES = [
-    "MQTT over TLS", "RTU over TCP", "IEEE 754", "Node-RED", "RS-485",
-    "Port 502", "Port 8883", "FC05/FC06", "Unit ID", "TLS 1.3",
+    "MQTT over TLS", "RTU over TCP", "PROFINET IRT", "PROFINET IO",
+    "IEEE 754", "Node-RED", "OPC UA", "RS-485",
+    "Port 102", "Port 502", "Port 4840", "Port 8883",
+    "FC05/FC06", "Unit ID", "TLS 1.3",
 ]
 
 def format_srt_ts(sec: float) -> str:
