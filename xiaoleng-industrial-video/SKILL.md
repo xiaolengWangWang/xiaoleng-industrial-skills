@@ -33,7 +33,7 @@ description: 小冷工业技术总控与任务编排（V10.6.0 / Engine V11.0.0�
 - `slug` / `title` / `subtitle` / `version`（官方版本号）/ `scope`（适用前提）/ `points`（核心机制 → 验算示例 → 易错点 → 总结）/ `references`（官方规范依据；未核实项必须显式标注“待核实”）
 
 ### B. `AssetManifest`（由 `xiaoleng-industrial-assets` V10.6.0 产出）
-- `mode`（`"channel"` | `"enterprise"`）、`canvas`（原生 1080p、1440p 或 4K，默认 30fps）、`background`（[资产模块的背景图](https://github.com/xiaolengWangWang/xiaoleng-industrial-assets/blob/5d45e300a99707ab38bfe2e0cf7652cc3f84dc73/assets/backgrounds/cover_bg_industrial_16x9.jpg)）
+- `mode`（`"channel"` | `"enterprise"`）、`canvas`（原生 1080p、1440p 或 4K，默认 30fps）、`background`（[资产模块的背景图](https://github.com/xiaolengWangWang/xiaoleng-industrial-assets/blob/29027ba29b63559a58a66e95c9bae77e7d0c5771/assets/backgrounds/cover_bg_industrial_16x9.jpg)）
 - `mascot`（频道模式指定 `mascot_01`–`mascot_12` 与精确落位；企业模式强制 `null`）
 - `nodes[]`（每台设备的 `asset_id`、`resolution_tier`、`state`、`state_color`、`local_path`）与 `resolution_audit`（显式标记是否含 `legacy` 图及 `needs_upscale_caution`）
 

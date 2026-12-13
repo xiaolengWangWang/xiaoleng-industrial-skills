@@ -28,22 +28,25 @@ class TestSkills(unittest.TestCase):
 class TestAssets(unittest.TestCase):
     def test_provenance_and_catalog(self):
         out = audit()
-        self.assertEqual(out['originals'], 64)
-        self.assertEqual(out['files'], 64)
-        self.assertEqual(out['unique'], 61)
-        self.assertEqual(out['device'], 47)
-        self.assertEqual(out['hd_1024'], 26)
-        self.assertEqual(out['legacy'], 21)
+        self.assertEqual(out['originals'], 85)
+        self.assertEqual(out['files'], 85)
+        self.assertEqual(out['unique'], 82)
+        self.assertEqual(out['device'], 65)
+        self.assertEqual(out['hd_1024'], 65)
+        self.assertEqual(out.get('legacy', 0), 0)
+        self.assertEqual(out['background'], 4)
         self.assertEqual(out['character'], 12)
         self.assertEqual(out['quarantine'], 4)
         self.assertEqual(out['aliases'], 3)
 
-    def test_production_images_match_the_v1052_archive(self):
+    def test_production_images_match_declared_archives(self):
         with (ASSETS / 'assets' / 'asset_provenance.csv').open(encoding='utf-8', newline='') as file:
             sources = [row for row in csv.DictReader(file) if row['category'] != 'quarantine']
-        self.assertEqual(len(sources), 60)
+        self.assertEqual(len(sources), 81)
         for row in sources:
-            self.assertTrue(row['original_path'].startswith('imports/v10.5.2/'))
+            self.assertTrue(row['original_path'].startswith((
+                'imports/v10.5.2/', 'imports/asset-optimization/v1.3.0/'
+            )))
             original = (ROOT / row['original_path']).read_bytes()
             self.assertEqual(sha256(original).hexdigest(), row['sha256'])
             self.assertEqual((ASSETS / row['file_path']).read_bytes(), original)
