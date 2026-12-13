@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import threading
 from pathlib import Path
-from PIL import Image,ImageDraw,ImageFont
+from PIL import Image,ImageDraw,ImageFont,ImageFilter,ImageChops
 from .assets import AssetCatalog
 from .branding import assert_neutral,background
 from .fonts import check_glyphs,draw_aligned
@@ -25,6 +25,63 @@ HIGHLIGHTS=(
 _HIGHLIGHT_SET=frozenset(HIGHLIGHTS)
 _HIGHLIGHT_RE=re.compile("(?<![A-Za-z0-9])("+"|".join(map(re.escape,sorted(HIGHLIGHTS,key=len,reverse=True)))+")(?![A-Za-z0-9])")
 MAX_CLIP_SECONDS=120
+
+def smoothstep(value):
+    u = max(0.0, min(1.0, value))
+    return u*u*(3-2*u)
+
+
+def _stage_device(base, sprite, box, state):
+    """Light the surface behind a device and cache its clean plate for the entrance."""
+    area = (box.x1, box.y1, box.x2, box.y2)
+    plate = base.crop(area)
+    glow = Image.radial_gradient("L").point(lambda v: max(0, 255-2*v)).resize(plate.size)
+    light = "#194664" if state == "comm" else "#203853"
+    plate.paste(light, (0, 0, *plate.size), glow)
+    shadow = Image.new("L", plate.size)
+    cx = box.width//2
+    radius = min(sprite.width//2, box.width*2//5)
+    floor = min(box.height-8, (box.height+sprite.height)//2)
+    ImageDraw.Draw(shadow).ellipse((cx-radius, floor-10, cx+radius, floor+6), fill=175)
+    plate.paste("#030B19", (0, 0, *plate.size), shadow.filter(ImageFilter.GaussianBlur(8)))
+    base.paste(plate, area)
+    return plate.convert("RGB")
+
+
+def _enter_device(frame, node, phase):
+    box, plate, sprite = node["_layer"]
+    remaining = 1-smoothstep(phase)
+    if remaining <= 0 or node["state"] in ("offline", "fault"):
+        return
+    scale = 1-.18*remaining
+    size = tuple(max(1, round(v*scale)) for v in sprite.size)
+    dev = sprite.resize(size, Image.Resampling.LANCZOS)
+    x = box.cx-dev.width//2
+    # Anchor near the base of the device, keeping the name and status stationary.
+    y = box.cy-dev.height//2 + min((sprite.height-dev.height)//2, round(box.height*.06*remaining))
+    assert_inside(Box(x,y,x+dev.width,y+dev.height), box, "moving device")
+    frame.paste(plate, (box.x1,box.y1))
+    frame.paste(dev, (x,y), dev)
+
+
+def _receive_light(frame, node, phase):
+    """Clip the moving reflection to the visible pixels of the receiving device."""
+    if not 0 < phase < 1:
+        return
+    box, _, sprite = node["_layer"]
+    width, height = sprite.size
+    band = max(2, width//4)
+    center = round((width+band)*phase-band/2)
+    start, end = max(0, center-band//2), min(width, center+band//2)
+    if end <= start:
+        return
+    ramp = Image.new("L", (end-start,1))
+    ramp.putdata([round(58*max(0,1-2*abs(x-center)/band)**2) for x in range(start,end)])
+    alpha = sprite.crop((start,0,end,height)).getchannel("A")
+    mask = ImageChops.multiply(alpha, ramp.resize(alpha.size))
+    x, y = box.cx-width//2+start, box.cy-height//2
+    frame.paste("#8BF9FF", (x,y,x+end-start,y+height), mask)
+
 
 class VideoRenderer:
     def __init__(self,assets_root,*,font_path,resolution="1080p",fps=30):
@@ -90,12 +147,16 @@ class VideoRenderer:
             draw_aligned(d, n["state"].upper(), self.box(Box(b.x1+36,b.y1+8,b.x2-8,b.y1+54)),
                          self.font_path, self.p(21), self.p(12), "#CEDEEE", left=True)
             device_box=Box(b.x1+12,b.y1+60,b.x2-12,b.y2-85)
-            max_w,max_h=self.p(min(device_box.width,380)),self.p(min(device_box.height,300))
+            # Round the edges once. At 1440p a separately rounded width can overrun by one pixel.
+            area = self.box(device_box)
+            max_w, max_h = min(area.width,self.p(380)), min(area.height,self.p(300))
             info=self.catalog.resolve_device(n["device_id"],max(max_w,max_h))
             with Image.open(info["path"]) as source:
                 dev=prepare_device_image(source,info,n["state"],(max_w,max_h))
-                x,y=self.p(device_box.cx)-dev.width//2,self.p(device_box.cy)-dev.height//2
-                assert_inside(Box(x,y,x+dev.width,y+dev.height),self.box(device_box),"device")
+                x,y=area.cx-dev.width//2,area.cy-dev.height//2
+                assert_inside(Box(x,y,x+dev.width,y+dev.height),area,"device")
+                plate = _stage_device(base, dev, area, n["state"])
+                n["_layer"] = (area, plate, dev)
                 base.alpha_composite(dev,(x,y))
             centered(n["label"],Box(b.x1+8,b.y2-80,b.x2-8,b.y2-10),37,13)
         for i,(x1,x2,y) in enumerate(links):
@@ -156,32 +217,49 @@ class VideoRenderer:
         occupied={f"card_{i}":self.box(card) for i,card in enumerate(cards)}
         frame=base.copy()
         d=ImageDraw.Draw(frame)
-        for card,node in zip(cards,nodes):
+        for index, (card,node) in enumerate(zip(cards,nodes)):
+            _enter_device(frame, node, (t-min(index*.10,.35))/.72)
             state=node["state"]
             pulse=PULSE[state]
             # Animate only the status lamp, keeping the full card edge stable.
             x, y = self.p(card.x1+20), self.p(card.y1+31)
             radius = self.p(7 + (2*math.sin(2*math.pi*pulse*t) if pulse else 0))
             d.ellipse((x-radius, y-radius, x+radius, y+radius), fill=STATES[state])
-        u=(t*.75)%1
-        progress=4*u**3 if u<.5 else 1-(-2*u+2)**3/2
-        alpha=max(0,min(1,u/.14,(1-u)/.14))
+        # Offset adjacent links so a packet reaches the intermediate device first.
+        cycle = max(2.1, len(links)*.85+.45)
         for i,(x1,x2,y) in enumerate(links):
-            # An offline/fault node cannot imply a successful communication exchange.
-            if any(n["state"] in ("offline","fault") for n in nodes[i:i+2]):
+            states = {n["state"] for n in nodes[i:i+2]}
+            if "comm" not in states or states & {"offline","fault"}:
                 continue
-            if not any(n["state"]=="comm" for n in nodes[i:i+2]):
+            elapsed = (t-.4) % cycle - i*.85
+            _receive_light(frame, nodes[i+1], (elapsed-.85)/.55)
+            if not 0 <= elapsed < 1.25:
                 continue
-            x=self.p(x1+(x2-x1)*progress)
-            r=max(1,self.p(6))
-            if alpha>0:
-                # Blend a bounded local patch, rather than drawing an opaque dot at alpha=0.
-                bounds=(x-r,self.p(y)-r,x+r+1,self.p(y)+r+1)
-                occupied[f"particle_{i}"]=Box(*bounds)
-                original=frame.crop(bounds)
-                colored=original.copy()
-                ImageDraw.Draw(colored).ellipse((0,0,2*r,2*r),fill="#F59E0B")
-                frame.paste(Image.blend(original,colored,alpha),bounds[:2])
+            u = min(1, elapsed/.85)
+            x = self.p(x1+(x2-x1)*smoothstep(u))
+            cy, r = self.p(y), self.p(8)
+            left = max(self.p(x1), x-self.p(min(84,(x2-x1)*.38)))
+            bounds = (left-r,cy-r,x+r+1,cy+r+1)
+            occupied[f"particle_{i}"] = Box(*bounds)
+            original = frame.crop(bounds)
+            patch = original.copy()
+            ink = ImageDraw.Draw(patch)
+            head = x-left+r
+            for part, color in enumerate(("#168BA6","#5ADAD8","#FFE2A1")):
+                a = r+(head-r)*part//3
+                b = r+(head-r)*(part+1)//3
+                ink.line((a,r,b,r),fill=color,width=self.p(5+part))
+            ink.ellipse((head-r,0,head+r,2*r),fill="#FFB238")
+            ink.ellipse((head-r//2,r//2,head+r//2,r+r//2),fill="#FFF2CA")
+            alpha = smoothstep(elapsed/.14)*smoothstep((1.05-elapsed)/.2)
+            frame.paste(Image.blend(original,patch,alpha),bounds[:2])
+            # A short pulse at the sending and receiving ports follows the packet.
+            for edge, delay in ((cards[i].x2,0), (cards[i+1].x1,.78)):
+                phase = (elapsed-delay)/.44
+                if 0 < phase < 1:
+                    length = self.p(48*math.sin(math.pi*phase))
+                    d.line((self.p(edge),cy-length,self.p(edge),cy+length),
+                           fill="#67F3ED",width=self.p(5))
         assert_regions(self.width,self.height,occupied)
         self.checked_frames+=1
         return frame
@@ -191,7 +269,7 @@ class VideoRenderer:
         path.parent.mkdir(parents=True,exist_ok=True)
         with tempfile.TemporaryDirectory(dir=path.parent) as td:
             staged=Path(td)/"frame.png"
-            self.frame(self.prepare(**kwargs),0).save(staged,"PNG")
+            self.frame(self.prepare(**kwargs),1.2).save(staged,"PNG")
             os.link(staged,path)
         return {"path":str(path),"size":(self.width,self.height)}
 

@@ -4,7 +4,7 @@ import os
 import tempfile
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageEnhance
-from .assets import AssetCatalog
+from .assets import AssetCatalog, DEFAULT_BACKGROUND
 from .branding import assert_neutral,background
 from .layout import Box,grid,poster_regions,topology
 from .fonts import draw_fitted, draw_aligned, fit_text
@@ -207,3 +207,23 @@ def render_story_sheet(out_png, knowledge, shots, *, font_path, mode="channel"):
     draw_aligned(draw, knowledge["version"], Box(110,2000,3730,2110),
                  font_path, 42, 24, "#99CEDF", left=True)
     _save(im, out_png)
+
+
+def render_poster_set(job, out, assets_root, font_path):
+    """Share the exact poster presets and field sheets across drafts and episodes."""
+    knowledge, assets = job["knowledge"], job["assets"]
+    artifacts = {}
+    for spec in ("16x9_4k","9x16_4k","1x1_card"):
+        name=f"{spec}.png"
+        bg_cfg=assets["background"]["local_path"]
+        spec_bg=None if (spec=="9x16_4k" and bg_cfg==DEFAULT_BACKGROUND) else bg_cfg
+        render_poster(assets_root,out/name,knowledge,assets["nodes"],font_path=font_path,spec=spec,mode=assets["mode"],background_path=spec_bg)
+        artifacts[spec]=name
+    detailed = [(i, shot) for i, shot in enumerate(job["storyboard"]["shots"], 1)
+                if shot.get("fields")]
+    for start in range(0, len(detailed), 5):
+        key = f"details_{start//5+1}"
+        render_story_sheet(out/(key+".png"), knowledge, detailed[start:start+5],
+                           font_path=font_path, mode=assets["mode"])
+        artifacts[key] = key+".png"
+    return artifacts

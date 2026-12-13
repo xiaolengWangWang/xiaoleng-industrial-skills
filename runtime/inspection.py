@@ -71,6 +71,16 @@ def inspect_episode(root,manifest,*,timeout_s=180):
     if set(paths)!={"mp4","display_srt","tts_srt"}:raise ValueError("missing delivery artifact")
     hashes={k:digest(v) for k,v in paths.items()}
     if hashes!=manifest["hashes"]:raise ValueError("artifact hash mismatch")
+    if "delivery" in manifest:
+        delivery = manifest["delivery"]
+        required = {"subtitles", "16x9_4k", "9x16_4k", "1x1_card", "archive"}
+        if not isinstance(delivery, dict) or not required.issubset(delivery):
+            raise ValueError("incomplete delivery package")
+        for item in delivery.values():
+            if not isinstance(item, dict) or digest(_safe(root,item.get("file"))) != item.get("sha256"):
+                raise ValueError("delivery hash mismatch")
+        if delivery["subtitles"]["sha256"] != hashes["display_srt"]:
+            raise ValueError("sidecar differs from display subtitles")
     t=manifest["timeline"]; fps=manifest["fps"]; count=manifest["frames"]
     validate("timeline",t)
     job_info=manifest["job_reference"]

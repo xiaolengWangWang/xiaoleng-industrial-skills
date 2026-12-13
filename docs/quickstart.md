@@ -83,3 +83,5 @@ python3 -m runtime.cli inspect fc03-video
 ```
 
 `draft --poster` 会将有字段的镜头按原序号汇总为 `details_1.png` 等，每页最多五个镜头。字段和报文由作者提供，渲染器不推断协议含义。示例测试会核对报文字节、CRC 和解码值。
+
+`episode` 会同时生成三种海报和同名外挂字幕，直接分享 `fc03-video/delivery.zip` 即可。压缩包中 MP4 与显示 SRT 同名，配音字幕和海报分别在 `tts/`、`posters/`。视频已内嵌画面字幕，播放时可关闭重复的外挂显示。仅需图片时使用 `draft --poster`。

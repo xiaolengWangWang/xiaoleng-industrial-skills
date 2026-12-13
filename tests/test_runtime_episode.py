@@ -68,6 +68,22 @@ class TestEpisode(unittest.TestCase):
             self.assertEqual(verified["decoded_frames"],750)
             self.assertEqual(verified["visual_evidence"]["frames_compared"],750)
             self.assertEqual(verified["visual_evidence"]["status"],"PASS")
+            from zipfile import ZipFile
+            folder = root/"episode"
+            display = (folder/report["artifacts"]["display_srt"]).read_bytes()
+            self.assertEqual((folder/"episode.srt").read_bytes(), display)
+            slug = job["knowledge"]["slug"]
+            with ZipFile(folder/"delivery.zip") as bundle:
+                self.assertIsNone(bundle.testzip())
+                self.assertEqual(bundle.read(slug+".srt"), display)
+                self.assertIn(slug+".mp4", bundle.namelist())
+                self.assertNotIn("frames.rgb", bundle.namelist())
+                for preset in ("16x9_4k", "9x16_4k", "1x1_card"):
+                    self.assertIn("posters/"+preset+".png", bundle.namelist())
+            (folder/"episode.srt").write_bytes(b"changed")
+            with self.assertRaisesRegex(ValueError, "delivery hash mismatch"):
+                inspect_episode(folder, report)
+            (folder/"episode.srt").write_bytes(display)
             reference=root/"episode/frames.rgb"
             self.assertTrue(reference.is_file())
             with reference.open("r+b") as f:

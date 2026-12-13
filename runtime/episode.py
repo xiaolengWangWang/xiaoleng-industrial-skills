@@ -3,12 +3,14 @@ import copy
 import json
 import math
 import tempfile
+from zipfile import ZipFile
+from .poster import render_poster_set
 from pathlib import Path
 from PIL import Image,ImageDraw
 from .assets import AssetCatalog
 from .branding import background
 from .contracts import validate_handoff
-from .video import VideoRenderer,PRESETS
+from .video import VideoRenderer,PRESETS,smoothstep
 from .fonts import draw_fitted, draw_aligned
 from .layout import Box
 from .audio import mux_audio
@@ -63,6 +65,39 @@ def _chapter(renderer, base, shots, index):
         draw.line((p(x+6),p(173),p(x+width-6),p(173)), fill="#33526C", width=p(4))
 
 
+def _wipe(previous, current, progress):
+    """Move a feathered edge across two equally sized, subtitle-free frames."""
+    width, height = current.size
+    feather = width//6
+    edge = round((width+feather)*smoothstep(progress))
+    mask = Image.new("L", (width,1))
+    mask.paste(255, (0,0,max(0,edge-feather),1))
+    ramp = Image.linear_gradient("L").transpose(Image.Transpose.ROTATE_270).resize((feather,1))
+    mask.paste(ramp, (edge-feather,0))
+    mask = mask.resize((width,height), Image.Resampling.NEAREST)
+    # Switch the title and chapter strip together instead of splicing two phrases.
+    mask.paste(255 if progress >= .5 else 0, (0,0,width,height//6))
+    return Image.composite(current, previous, mask)
+
+
+def _delivery(stage, job, paths, assets_root, font_path):
+    """Keep review inputs separate from the viewer-facing files."""
+    posters = render_poster_set(job, stage, assets_root, font_path)
+    sidecar = paths["mp4"].with_suffix(".srt")
+    sidecar.write_bytes(paths["display_srt"].read_bytes())
+    files = {"subtitles": sidecar.name, **posters}
+    archive = stage/"delivery.zip"
+    slug = job["knowledge"]["slug"]
+    with ZipFile(archive, "x") as bundle:
+        bundle.write(paths["mp4"], slug+".mp4")
+        bundle.write(sidecar, slug+".srt")
+        bundle.write(paths["tts_srt"], "tts/"+paths["tts_srt"].name)
+        for name in posters.values():
+            bundle.write(stage/name, "posters/"+name)
+    files["archive"] = archive.name
+    return {key: {"file": name, "sha256": digest(stage/name)} for key,name in files.items()}
+
+
 def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
     if not isinstance(job,dict) or set(job)!={"knowledge","assets","storyboard","timeline"}:
         raise ValueError("invalid job objects")
@@ -84,26 +119,44 @@ def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
     intro=_cover(renderer,k,a["mode"],background_path=bg_path)
     nodes={n["asset_id"]:n for n in a["nodes"]}
     mascot=a["mascot"]["mascot_id"] if a["mascot"] else None
-    current_index=-1
-    cache={}
-    def frame_at(i):
-        nonlocal current_index,cache
-        if i<cover:
-            return intro
-        index=max((j for j,(start,end) in enumerate(intervals) if start<=i),default=0)
-        active=intervals[index][0]<=i<intervals[index][1]
-        if index!=current_index:
-            cache={}
-            current_index=index
-        if active not in cache:
+    cache = {}
+    def scene(index, active):
+        key = (index, active)
+        if key not in cache:
             shot=s["shots"][index]
-            cache[active]=renderer.prepare(title=shot["title"],episode_tag="",nodes=[nodes[n] for n in shot["asset_ids"]],
+            cache[key]=renderer.prepare(title=shot["title"],episode_tag="",nodes=[nodes[n] for n in shot["asset_ids"]],
                 subtitle=t["cues"][index]["display"] if active else "",packet_label=shot["packet_label"] if active else "",
                 mode=a["mode"],mascot_id=mascot,background_path=bg_path,
                 fields=shot.get("fields") if active else None)
-            _chapter(renderer, cache[active][0], s["shots"], index)
+            _chapter(renderer, cache[key][0], s["shots"], index)
+        return cache[key]
+
+    def frame_at(i):
+        if i < cover:
+            return intro
+        index = max((j for j,(start,end) in enumerate(intervals) if start<=i), default=0)
         start, end = intervals[index]
-        frame = renderer.frame(cache[active], max(0,i-start)/fps)
+        active = start <= i < end
+        # Use only silent gaps, never mix the subtitle or packet of another shot.
+        next_start = intervals[index+1][0] if index+1 < len(intervals) else None
+        transition = min(round(.45*fps), next_start-end) if next_start else 0
+        if transition >= 2 and next_start-transition <= i < next_start:
+            target = index+1
+            progress = (i-(next_start-transition)+1)/transition
+            previous = scene(index, False)[0]
+        elif i < start:
+            target = index
+            progress = (i-cover+1)/(start-cover)
+            previous = intro
+        else:
+            target = index
+            previous = None
+        for key in list(cache):
+            if key[0] < index or (key[0] == index and key[1] != active):
+                del cache[key]
+        frame = renderer.frame(scene(target, active), max(0,i-intervals[target][0])/fps)
+        if previous is not None:
+            return _wipe(previous, frame, progress)
         progress = max(0, min(1, (i-start+1)/(end-start)))
         p = renderer.p
         width = 1700 / len(intervals)
@@ -152,6 +205,7 @@ def render_episode(job,output,assets_root,*,font_path,wavs=None,timeout_s=300):
                 "timeline":t,"canvas":{"width":renderer.width,"height":renderer.height},"visual_reference":{"file":reference.name,"sha256":digest(reference),"format":REFERENCE_FORMAT},"visual_evidence":visual,"artifacts":{name:path.name for name,path in paths.items()},"hashes":{name:digest(path) for name,path in paths.items()},
                 "gates":{f"G{i:02d}":("PASS" if i==5 else "NOT_RUN") for i in range(1,12)},"media":media,
                 "audio_evidence":audio,"geometry_evidence":geometry,"voice_authorized":False,"word_alignment":"NOT_RUN"}
+        report["delivery"] = _delivery(stage, job, paths, assets_root, font_path)
         (stage/"manifest.json").write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
         if output.exists() or output.is_symlink():
             raise FileExistsError(output)
