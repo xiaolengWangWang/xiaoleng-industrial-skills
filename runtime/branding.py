@@ -1,6 +1,7 @@
 """Enterprise channel-brand guard. Vendor trademarks in technical assets still require visual review."""
 import unicodedata
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageOps
+from .assets import DEFAULT_BACKGROUND,PORTRAIT_BACKGROUND
 
 FORBIDDEN=("小冷","xiaoleng","小课堂","实战分享","关注我","点赞关注","关注本频道","订阅本频道")
 def normalized(text):
@@ -18,7 +19,7 @@ def assert_neutral(*values):
             for child in value:walk(child)
     for v in values:walk(v)
 
-def background(catalog,size,mode,*,image_mode="RGB"):
+def background(catalog,size,mode,*,image_mode="RGB",background_path=None):
     if mode not in ("enterprise","channel"):raise ValueError("invalid mode")
     if mode=="enterprise":
         # New neutral grid: no inherited channel artwork, watermark or metadata.
@@ -28,5 +29,8 @@ def background(catalog,size,mode,*,image_mode="RGB"):
         for x in range(0,size[0],step):draw.line((x,0,x,size[1]),fill="#122039",width=1)
         for y in range(0,size[1],step):draw.line((0,y,size[0],y),fill="#122039",width=1)
         return im.convert(image_mode)
-    with Image.open(catalog.resolve_background()) as source:
-        return source.convert(image_mode).resize(size,Image.Resampling.LANCZOS)
+    chosen=background_path
+    if chosen is None:
+        chosen=PORTRAIT_BACKGROUND if size[1]>size[0] and catalog.has_background(PORTRAIT_BACKGROUND) else DEFAULT_BACKGROUND
+    with Image.open(catalog.resolve_background(chosen)) as source:
+        return ImageOps.fit(source.convert(image_mode),size,method=Image.Resampling.LANCZOS,centering=(0.5,0.5))

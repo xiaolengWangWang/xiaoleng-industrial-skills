@@ -1,22 +1,29 @@
 """Native-resolution topology frame and clip renderer using the shared safe layout."""
 import math
 import os
+import re
 import subprocess
 import tempfile
 import threading
 from pathlib import Path
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageFont
 from .assets import AssetCatalog
 from .branding import assert_neutral,background
-from .fonts import font_for,draw_fitted,fit_text
+from .fonts import check_glyphs,draw_fitted,fit_text
 from .layout import Box,topology,assert_regions,assert_inside
-from .poster import normalize_nodes,STATES
+from .poster import normalize_nodes,prepare_device_image,STATES
 from .engine_v10_1.v10_2_srt_writer import balance_two_lines
 from .engine_v10_1.v10_2_release_gate import probe_mp4_g05
 
 PRESETS={"1080p":(1920,1080),"1440p":(2560,1440),"4k":(3840,2160)}
 PULSE={"idle":0,"running":1,"comm":1.5,"alarm":1.2,"fault":2,"offline":0}
-HIGHLIGHTS=("MQTT over TLS","RTU over TCP","Modbus","Telegraf","MQTT","EMQX","Kafka","SCADA","VLAN","TLS","PLC","502","8883")
+HIGHLIGHTS=(
+    "MQTT over TLS","RTU over TCP","EtherCAT","Profinet","Telegraf","Modbus",
+    "OPC UA","RS-485","RS-232","TCP/IP","SCADA","Kafka","EMQX","MQTT",
+    "VLAN","4840","8883","DB块","TLS","PLC","SFP","PoE","502","102","S7",
+)
+_HIGHLIGHT_SET=frozenset(HIGHLIGHTS)
+_HIGHLIGHT_RE=re.compile("(?<![A-Za-z0-9])("+"|".join(map(re.escape,sorted(HIGHLIGHTS,key=len,reverse=True)))+")(?![A-Za-z0-9])")
 MAX_CLIP_SECONDS=120
 
 class VideoRenderer:
@@ -37,7 +44,7 @@ class VideoRenderer:
     def box(self,b):
         return Box(*(self.p(v) for v in (b.x1,b.y1,b.x2,b.y2)))
 
-    def prepare(self,*,title,episode_tag,nodes,subtitle,packet_label,mode="channel",mascot_id=None):
+    def prepare(self,*,title,episode_tag,nodes,subtitle,packet_label,mode="channel",mascot_id=None,background_path=None):
         if mode not in ("channel","enterprise"):
             raise ValueError("invalid mode")
         if mode=="enterprise":
@@ -61,7 +68,7 @@ class VideoRenderer:
         if mascot: regions["mascot"]=Box(1738,867,1880,1062)
         assert_regions(self.width,self.height,{k:self.box(b) for k,b in regions.items()},gap=self.p(12))
         self.checked_static_layouts+=1
-        base=background(self.catalog,(self.width,self.height),mode,image_mode="RGBA")
+        base=background(self.catalog,(self.width,self.height),mode,image_mode="RGBA",background_path=background_path)
         d=ImageDraw.Draw(base)
         def panel(b,color):
             b=self.box(b)
@@ -83,21 +90,10 @@ class VideoRenderer:
             panel(b,STATES[n["state"]])
             draw_fitted(d,n["state"].upper(),self.box(Box(b.x1+8,b.y1+12,b.x2-8,b.y1+55)),self.font_path,self.p(19),self.p(12),STATES[n["state"]])
             device_box=Box(b.x1+12,b.y1+60,b.x2-12,b.y2-85)
-            size=self.p(min(device_box.width,device_box.height,300))
-            info=self.catalog.resolve_device(n["device_id"],size)
+            max_w,max_h=self.p(min(device_box.width,380)),self.p(min(device_box.height,300))
+            info=self.catalog.resolve_device(n["device_id"],max(max_w,max_h))
             with Image.open(info["path"]) as source:
-                dev=source.convert("RGBA")
-                if n["state"]=="offline":
-                    from PIL import ImageEnhance
-                    dev=ImageEnhance.Color(dev).enhance(.15)
-                    dev.putalpha(dev.getchannel("A").point(lambda v:round(v*.65)))
-                # Crop only transparent padding of verified HD images. Keep
-                # legacy assets under their existing no-upscale guard.
-                if info["resolution_tier"]=="hd_1024":
-                    bounds=dev.getchannel("A").getbbox()
-                    if bounds is None: raise ValueError("empty device alpha")
-                    dev=dev.crop(bounds)
-                dev.thumbnail((info["render_px"],info["render_px"]),Image.Resampling.LANCZOS)
+                dev=prepare_device_image(source,info,n["state"],(max_w,max_h))
                 x,y=self.p(device_box.cx)-dev.width//2,self.p(device_box.cy)-dev.height//2
                 assert_inside(Box(x,y,x+dev.width,y+dev.height),self.box(device_box),"device")
                 base.alpha_composite(dev,(x,y))
@@ -115,10 +111,9 @@ class VideoRenderer:
         lines=balance_two_lines(subtitle).splitlines() if subtitle.strip() else []
         if len(lines)>2:
             raise ValueError("subtitle exceeds two lines")
-        import re
-        pattern=re.compile("("+"|".join(map(re.escape,sorted(HIGHLIGHTS,key=len,reverse=True)))+")")
+        resolved_font=check_glyphs(self.font_path,subtitle)
         for size in range(self.p(36),self.p(16)-1,-2):
-            font=font_for(self.font_path,size,subtitle)
+            font=ImageFont.truetype(resolved_font,size)
             ascent,descent=font.getmetrics()
             lh=ascent+descent+self.p(5)
             if len(lines)*lh<=self.p(sub.height-20) and all(d.textlength(line,font=font)<=self.p(sub.width-24) for line in lines):
@@ -127,7 +122,7 @@ class VideoRenderer:
             raise ValueError("subtitle exceeds safe region")
         y=self.p(sub.cy)-len(lines)*lh//2
         for line in lines:
-            parts=[x for x in pattern.split(line) if x]
+            parts=[x for x in _HIGHLIGHT_RE.split(line) if x]
             widths=[d.textlength(x,font=font) for x in parts]
             if sum(widths)>self.p(sub.width-24):
                 raise ValueError("highlighted subtitle exceeds safe region")
@@ -136,7 +131,7 @@ class VideoRenderer:
                 bbox=d.textbbox((x,y),part,font=font,anchor="lt")
                 if part.strip():
                     assert_inside(Box(math.floor(bbox[0]),math.floor(bbox[1]),math.ceil(bbox[2]),math.ceil(bbox[3])),self.box(sub),"subtitle glyphs")
-                d.text((x,y),part,font=font,fill="#F59E0B" if part in HIGHLIGHTS else "#F0F8FF",anchor="lt")
+                d.text((x,y),part,font=font,fill="#F59E0B" if part in _HIGHLIGHT_SET else "#F0F8FF",anchor="lt")
                 x+=w
             y+=lh
         if mascot:
@@ -233,7 +228,7 @@ class VideoRenderer:
                 if proc.poll() is None: proc.kill()
                 proc.wait()
                 if proc.stdin and not proc.stdin.closed: proc.stdin.close()
-            gate=probe_mp4_g05(str(staged),width=self.width,height=self.height,fps=self.fps,duration_s=count/self.fps,has_audio=False)
+            gate=probe_mp4_g05(str(staged),width=self.width,height=self.height,fps=fps if False else self.fps,duration_s=count/self.fps,has_audio=False)
             if gate["status"]!="PASS":
                 raise ValueError(f"clip failed G05: {gate}")
             os.link(staged,path)

@@ -3,7 +3,7 @@ import html
 import os
 import tempfile
 from pathlib import Path
-from PIL import Image,ImageDraw
+from PIL import Image,ImageDraw,ImageEnhance
 from .assets import AssetCatalog
 from .branding import assert_neutral,background
 from .layout import Box,grid,poster_regions,topology
@@ -36,6 +36,25 @@ def normalize_nodes(nodes):
         out.append({"device_id":_text(ident),"label":_text(label),"state":state})
     return out
 
+def prepare_device_image(source,info,state,max_box=None):
+    dev=source.convert("RGBA")
+    if state=="offline":
+        dev=ImageEnhance.Color(dev).enhance(.15)
+        dev.putalpha(dev.getchannel("A").point(lambda v:round(v*.65)))
+    # Crop only transparent padding of verified HD images. Keep
+    # legacy assets under their existing no-upscale guard.
+    if info["resolution_tier"]=="hd_1024":
+        bounds=dev.getchannel("A").getbbox()
+        if bounds is None:
+            raise ValueError("empty device alpha")
+        dev=dev.crop(bounds)
+        box=max_box if max_box is not None else (info["render_px"],info["render_px"])
+    else:
+        limit=info["render_px"]
+        box=(min(max_box[0],limit),min(max_box[1],limit)) if max_box is not None else (limit,limit)
+    dev.thumbnail(box,Image.Resampling.LANCZOS)
+    return dev
+
 def _save(image,out):
     path=Path(out)
     path.parent.mkdir(parents=True,exist_ok=True)
@@ -44,7 +63,7 @@ def _save(image,out):
         image.convert("RGB").save(staged,"PNG")
         os.link(staged,path)
 
-def render_poster(assets_root,out_png,knowledge,nodes,*,font_path,spec="16x9_4k",mode="channel"):
+def render_poster(assets_root,out_png,knowledge,nodes,*,font_path,spec="16x9_4k",mode="channel",background_path=None):
     width,height=PRESETS[spec]
     title,subtitle,version,scope=(_text(knowledge[k]) for k in ("title","subtitle","version","scope"))
     points,refs=knowledge["points"],knowledge["references"]
@@ -55,7 +74,7 @@ def render_poster(assets_root,out_png,knowledge,nodes,*,font_path,spec="16x9_4k"
     regions=poster_regions(width,height)
     catalog=AssetCatalog(assets_root)
     if mode=="enterprise":assert_neutral(knowledge,nodes)
-    im=background(catalog,(width,height),mode,image_mode="RGBA")
+    im=background(catalog,(width,height),mode,image_mode="RGBA",background_path=background_path)
     draw=ImageDraw.Draw(im)
     def panel(b):
         draw.rounded_rectangle((b.x1,b.y1,b.x2,b.y2),radius=20,fill="#102039",outline="#38BDF8",width=3)
@@ -68,13 +87,12 @@ def render_poster(assets_root,out_png,knowledge,nodes,*,font_path,spec="16x9_4k"
     for node,card in zip(nodes,grid(inset(d),len(nodes),min(3,len(nodes)),gap=24,min_width=170,min_height=165)):
         color=STATES[node["state"]]
         draw.rounded_rectangle((card.x1,card.y1,card.x2,card.y2),radius=12,fill="#182D49",outline=color,width=4)
-        size=min(card.width-24,card.height*2//3)
-        res=catalog.resolve_device(node["device_id"],size)
+        max_w,max_h=card.width-24,card.height*2//3
+        res=catalog.resolve_device(node["device_id"],max(max_w,max_h))
         with Image.open(res["path"]) as source:
-            dev=source.convert("RGBA")
-            dev.thumbnail((res["render_px"],res["render_px"]),Image.Resampling.LANCZOS)
-            im.alpha_composite(dev,(card.cx-dev.width//2,card.y1+8+(size-dev.height)//2))
-        label_box=Box(card.x1+12,card.y1+size+10,card.x2-12,card.y2-10)
+            dev=prepare_device_image(source,res,node["state"],(max_w,max_h))
+            im.alpha_composite(dev,(card.cx-dev.width//2,card.y1+8+(max_h-dev.height)//2))
+        label_box=Box(card.x1+12,card.y1+max_h+10,card.x2-12,card.y2-10)
         draw_fitted(draw,node["label"],label_box,font_path,36,18)
     p=regions["points"]
     panel(p)

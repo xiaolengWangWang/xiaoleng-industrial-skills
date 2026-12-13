@@ -48,7 +48,12 @@
       "additionalProperties": false,
       "properties": {
         "local_path": {
-          "const": "assets/backgrounds/cover_bg_industrial_16x9.jpg"
+          "enum": [
+            "assets/backgrounds/cover_bg_industrial_16x9.jpg",
+            "assets/backgrounds/stage_bg_dark_grid_16x9.jpg",
+            "assets/backgrounds/enterprise_bg_clean_16x9.jpg",
+            "assets/backgrounds/poster_bg_vertical_9x16.jpg"
+          ]
         },
         "resolution": {
           "type": "string",

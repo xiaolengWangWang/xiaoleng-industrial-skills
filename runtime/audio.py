@@ -66,10 +66,14 @@ def mux_audio(video_mp4, audio_wav, out_mp4, *, fps=30, target_lufs=TARGET_LUFS,
     vd, ad = _duration(v,vi), _duration(a,ai)
     validate_duration(vd,ad,fps)
     measured = _measure(voice,timeout_s,target_lufs)
+    ch_layout = a.get("channel_layout")
+    if not ch_layout:
+        ch_layout = {1: "mono", 2: "stereo"}.get(a.get("channels"))
+    layout_step = f",aformat=channel_layouts={ch_layout}" if ch_layout in ("mono", "stereo") else ""
     filt = (f"loudnorm=I={target_lufs}:TP={TARGET_PEAK}:LRA=7:"
             f"measured_I={measured['input_i']}:measured_TP={measured['input_tp']}:"
             f"measured_LRA={measured['input_lra']}:measured_thresh={measured['input_thresh']}:"
-            f"offset={measured['target_offset']}:linear=true,aresample=48000,apad")
+            f"offset={measured['target_offset']}:linear=true,aresample=48000{layout_step},apad")
     output.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output.parent) as td:
         staged = Path(td)/"mux.mp4"

@@ -6,6 +6,14 @@ from PIL import Image
 
 MODES = {"channel", "enterprise"}
 TIERS = {"hd_1024", "legacy", "legacy_cleaned"}
+DEFAULT_BACKGROUND = "assets/backgrounds/cover_bg_industrial_16x9.jpg"
+PORTRAIT_BACKGROUND = "assets/backgrounds/poster_bg_vertical_9x16.jpg"
+REGISTERED_BACKGROUNDS = (
+    DEFAULT_BACKGROUND,
+    "assets/backgrounds/stage_bg_dark_grid_16x9.jpg",
+    "assets/backgrounds/enterprise_bg_clean_16x9.jpg",
+    PORTRAIT_BACKGROUND,
+)
 
 class AssetCatalog:
     def __init__(self, assets_root):
@@ -73,5 +81,36 @@ class AssetCatalog:
             im.verify()
         return path
 
-    def resolve_background(self):
-        return self._path("assets/backgrounds/cover_bg_industrial_16x9.jpg", "backgrounds")
+    def canonical_device_id(self, device_id):
+        current = device_id
+        seen = set()
+        while True:
+            if current in seen:
+                raise ValueError("cyclic device alias")
+            seen.add(current)
+            row = self.devices.get(current)
+            if not row or row.get("availability_status") != "available":
+                raise ValueError("unknown or unavailable device")
+            target = (row.get("alias_of") or "").strip()
+            if not target:
+                return current
+            current = target
+
+    def has_background(self, relative):
+        if relative not in REGISTERED_BACKGROUNDS:
+            return False
+        try:
+            self._path(relative, "backgrounds")
+        except ValueError:
+            return False
+        return True
+
+    def resolve_background(self, relative=DEFAULT_BACKGROUND):
+        if relative not in REGISTERED_BACKGROUNDS:
+            raise ValueError("unregistered background asset")
+        path = self._path(relative, "backgrounds")
+        with Image.open(path) as im:
+            if im.format not in ("JPEG", "PNG"):
+                raise ValueError("invalid background image")
+            im.verify()
+        return path
