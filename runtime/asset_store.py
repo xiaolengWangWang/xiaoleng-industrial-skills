@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CURRENT = "xiaoleng-industrial-assets/assets/"
 DEFAULT_ASSETS = ROOT / CURRENT
 REPOSITORY = "xiaolengWangWang/xiaoleng-industrial-assets"
+MAX_ARCHIVE_BYTES = 99_000_000
+CHUNK_BYTES = 1024 * 1024
 
 
 def verify(path, digest):
@@ -21,6 +23,40 @@ def verify(path, digest):
         raise ValueError(f"Expected a regular asset file: {path}")
     if sha256(path.read_bytes()).hexdigest() != digest:
         raise ValueError(f"Asset differs from the pinned version: {path}")
+
+
+def _read_bounded(stream, remaining_budget):
+    chunks = []
+    read_bytes = 0
+    while True:
+        chunk = stream.read(min(CHUNK_BYTES, remaining_budget - read_bytes + 1))
+        if not chunk:
+            break
+        read_bytes += len(chunk)
+        if read_bytes > remaining_budget:
+            raise ValueError("Asset archive exceeded maximum allowed size")
+        chunks.append(chunk)
+    return b"".join(chunks), read_bytes
+
+
+def _atomic_write(path, data, digest):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = None
+    try:
+        with NamedTemporaryFile(dir=path.parent, delete=False) as target:
+            tmp_path = Path(target.name)
+            target.write(data)
+            target.flush()
+        if os.name == "posix":
+            os.chmod(tmp_path, 0o644)
+        if path.exists() or path.is_symlink():
+            verify(path, digest)
+            return
+        os.replace(tmp_path, path)
+        tmp_path = None
+    finally:
+        if tmp_path is not None and tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
 
 
 def download(revision, locations, stage):
@@ -33,12 +69,14 @@ def download(revision, locations, stage):
             if member.name not in remaining:
                 continue
             digest = remaining.pop(member.name)
-            total += member.size
-            if not member.isfile() or total >= 99_000_000:
+            if not member.isfile() or member.size < 0 or total + member.size >= MAX_ARCHIVE_BYTES:
                 raise ValueError(f"Invalid asset archive entry: {member.name}")
             with archive.extractfile(member) as stream:
-                path = stage / digest
-                path.write_bytes(stream.read())
+                budget = (MAX_ARCHIVE_BYTES - 1) - total
+                data, read_bytes = _read_bounded(stream, budget)
+            total += read_bytes
+            path = stage / digest
+            path.write_bytes(data)
             verify(path, digest)
             if not remaining:
                 return
@@ -72,14 +110,7 @@ def restore(*, current_only=False):
         for digest, paths in missing.items():
             data = (stage / digest).read_bytes()
             for path in paths:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                with NamedTemporaryFile(dir=path.parent) as target:
-                    target.write(data)
-                    target.flush()
-                    try:
-                        os.link(target.name, path)
-                    except FileExistsError:
-                        verify(path, digest)
+                _atomic_write(path, data, digest)
     return sum(map(len, missing.values()))
 
 
