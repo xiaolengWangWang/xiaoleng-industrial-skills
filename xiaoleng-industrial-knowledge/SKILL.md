@@ -1,9 +1,8 @@
 ---
 name: xiaoleng-industrial-knowledge
-description: 小冷工业技术知识建模与协议校验（V10.6.0 / Engine V11.0.0）。用于生成结构化知识对象、技术口播稿及工业协议硬性校验（Modbus RTU/TCP、MQTT、Kafka、OPC UA、S7、EMQX、Telegraf、Node-RED、Profinet、EtherCAT）。
+description: 小冷工业技术知识建模与协议校验（V10.6.3 / Engine V11.0.3）。用于生成结构化知识对象、技术口播稿及工业协议硬性校验（Modbus RTU/TCP、MQTT、Kafka、OPC UA、S7、EMQX、Telegraf、Node-RED、Profinet、EtherCAT）。
 ---
-
-# 小冷 · 工业知识与协议校验 V10.6.0
+# 小冷 · 工业知识与协议校验 V10.6.3
 
 负责技术源头把关：**先完成协议与事实核验，再输出统一 `KnowledgeObject` 与口播文案**。未通过技术校验的内容不得进入分镜或海报制作。
 
@@ -11,10 +10,10 @@ description: 小冷工业技术知识建模与协议校验（V10.6.0 / Engine V1
 
 所有知识任务均输出以下字段，供下游分镜、字幕、海报模块直接复用：
 - **slug**：英文短标识（如 `modbus_fc03_read`、`kafka_partition_routing`）
-- **title / subtitle**：主标题与一句说清机制的副标题
+- **title / subtitle**：主标题（**`≤ 60` 字符**，避免 `validate job` / `export_svg` 拒收）与一句说清机制的副标题
 - **version**：明确协议标准或软件版本（如 `Modbus Application Protocol V1.1b3`、`Telegraf v1.33.0`）
-- **scope**：适用前提与边界（如串口主从半双工、单播站号范围、倍率换算条件）
-- **points**：按「单个知识点 → 核心机制 → 验算示例 → 工程易错点 → 一句话总结」展开
+- **scope**：适用前提与边界（**`≤ 85` 字符**，`validate_handoff` 阶段前置拦截超长文本，如串口主从半双工、单播站号范围、倍率换算条件）
+- **points**：按「单个知识点 → 核心机制 → 验算示例 → 工程易错点 → 一句话总结」展开；**勿手写 `1.`、`2、`、`（3）` 等前导序号**（海报渲染器自动编号）
 - **references**：官方标准或文档依据（未核实项必须标明“待核实”，禁止编造出处）
 
 课程规划按 **基础原理 → 部署接入 → 运维排障 → 工程实战** 四阶递进。

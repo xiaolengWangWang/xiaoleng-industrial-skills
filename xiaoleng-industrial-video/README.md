@@ -1,6 +1,6 @@
-# 总控运行指南 · Skill V10.6.0
+# 总控运行指南 · Skill V10.6.3
 
-七个主线 Skill 共用 Engine V11.0.0 和四对象任务。请在代码仓库根目录执行，首次使用会按固定提交下载素材。
+七个主线 Skill 共用 Engine V11.0.3 和四对象任务。请在代码仓库根目录执行，首次使用会按固定提交下载素材。
 
 ```sh
 python -m runtime.cli validate job examples/modbus_fc03_draft.json
