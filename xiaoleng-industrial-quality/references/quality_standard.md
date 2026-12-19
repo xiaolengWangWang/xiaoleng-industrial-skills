@@ -1,4 +1,4 @@
-# 小冷工业技术视频 100 分验收标准与评审模板（V10.4.1 / Engine V10.0.4）
+# 小冷工业技术视频 100 分验收标准与评审模板（V10.6.3 / Engine V11.0.3）
 
 > 仓库 CI 检查、引擎回归测试、分镜预览与成片评审须分别记录，互不替代。
 
@@ -27,6 +27,11 @@ srt_display_file: <文件名_display.srt>
 srt_display_sha256: <实际计算值>
 srt_tts_file: <文件名_tts.srt 或 NONE>
 tofu_glyph_scan: <0 missing glyphs | 未运行>
+runtime_glyph_audit: <0 missing across all frames | N/A(template)>
+scale_audit: <devices min-max x, mascot x, bg x | N/A>
+crop_1to1_check: <PASS (slices listed) | N/A(<4K)>
+custom_motion_audit_json: <文件名与 SHA-256 | N/A(template)>
+layout_safety_5rules: <PASS | FAIL | N/A(template)>
 mascot_clearance_check: <height<=195px, gap>=12px | N/A(enterprise)>
 official_references: <官方标准及版本>
 audio_loudness_and_alignment: <真实口播来源、响度复核与误差记录，无音频填 NONE>
