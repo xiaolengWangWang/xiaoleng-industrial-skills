@@ -1,20 +1,18 @@
 # 版本矩阵与归档
 
-七个现行 Skill 共用 `runtime/` 默认引擎。Bundle 版号见 `BUNDLE_VERSION.txt`。Skill 版本描述模块规范，Engine 版本描述共有的本地运行层，JSON 契约保留 `schema_version: "1.0"`。机器检查读取版本矩阵 JSON。[仓库整理版号](../BUNDLE_VERSION.txt) · [版本矩阵 JSON](version-matrix.json)
-
-## 主线模块
+## 现行版本
 
 | 模块 | Skill | 声明的 Engine |
 |---|---|---|
-| xiaoleng-industrial-assets | 10.6.0 | 11.0.0 |
-| xiaoleng-industrial-audio | 10.6.0 | 11.0.0 |
-| xiaoleng-industrial-knowledge | 10.6.0 | 11.0.0 |
-| xiaoleng-industrial-poster | 10.6.0 | 11.0.0 |
-| xiaoleng-industrial-quality | 10.6.0 | 11.0.0 |
-| xiaoleng-industrial-render | 10.6.0 | 11.0.0 |
-| xiaoleng-industrial-video | 10.6.0 | 11.0.0 |
+| xiaoleng-industrial-assets | 10.6.3 | 11.0.3 |
+| xiaoleng-industrial-audio | 10.6.3 | 11.0.3 |
+| xiaoleng-industrial-knowledge | 10.6.3 | 11.0.3 |
+| xiaoleng-industrial-poster | 10.6.3 | 11.0.3 |
+| xiaoleng-industrial-quality | 10.6.3 | 11.0.3 |
+| xiaoleng-industrial-render | 10.6.3 | 11.0.3 |
+| xiaoleng-industrial-video | 10.6.3 | 11.0.3 |
 
-## 版本归档
+## 历史归档
 
 | 版本 | 已归档范围 |
 | --- | --- |
