@@ -1,6 +1,6 @@
-# 小冷人物立绘索引（12 款统一透明底 PNG，V10.5.0）
+# 小冷人物立绘索引（12 款统一透明底 PNG，V10.6.3）
 
-> **使用前提**：仅限「频道模式（小冷 IP）」使用；企业培训与官方操作视频禁止调用（`mascot_id: none`）。
+> **使用前提**：仅限「频道模式（小冷 IP）」使用；企业培训与官方操作视频禁止调用（JSON 中强制 `mascot: null`）。
 
 - **全量入库人物（12 款，全部为统一透明底 RGBA PNG）**：`assets/characters/mascot_01.png`–`assets/characters/mascot_12.png`，统一画布尺寸 **`640×880`**，脚底基线严格对齐（`bottom_pad = 24px`），顶部预留 `76px` 安全区，彻底消除旧版 `.jpg` 黑底依赖与不同立绘切换时的上下跳动。
 - **场景与姿势分工**（完整校验见 `assets/characters_registry.csv`）：

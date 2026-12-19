@@ -1,8 +1,8 @@
 ---
 name: xiaoleng-industrial-audio
-description: 小冷工业技术字幕与配音时间轴（V10.6.0 / Engine V11.0.0）。用于生成口播断句、剪映「野原小新」防误读双轨 SRT 字幕（内置工业协议/软件防误读替换表与十六进制报文断句规则）、封面/镜头时间轴对齐与 muxed_audio / silent_srt 交付规范。
+description: 小冷工业技术字幕与配音时间轴（V10.6.3 / Engine V11.0.3）。用于生成口播断句、剪映「野原小新」防误读双轨 SRT 字幕（内置工业协议/软件防误读替换表与十六进制报文断句规则）、封面/镜头时间轴对齐与 muxed_audio / silent_srt 交付规范。
 ---
-# 小冷 · 字幕与配音时间轴 V10.6.0
+# 小冷 · 字幕与配音时间轴 V10.6.3
 
 负责口播稿断句、时间轴精确推演（`SubtitleTimeline`）、剪映兼容双轨 SRT 生成以及音画同步模式定性；所有技术数字与术语必须与上游 `KnowledgeObject` 保持一致。
 
@@ -23,7 +23,7 @@ description: 小冷工业技术字幕与配音时间轴（V10.6.0 / Engine V11.0
 | :--- | :--- | :--- |
 | `Modbus` | `莫德巴斯` | 杜绝误读为“摩迪BS / 摩迪贝斯” |
 | `RS-485` | `R S 四八五` | 避免漏读 R 或连读模糊 |
-| `VLAN` | `V兰` | 避免逐字母生硬拼读 |
+| `VLAN ID` / `VLAN 0` / `VLAN` | `V兰 I D` / `V兰 零` / `V兰` | 长词优先，`VLAN 0` 末位读作“零” |
 | `FC03` / `FC05` / `FC06` / `FC15` / `FC16` | `F C 零三` / `零五` / `零六` / `十五` / `十六` | 避免数字吞音或错读 |
 | `Node-RED` | `诺德瑞德` | 统一中文科技口播音调 |
 | `Telegraf` | `泰勒格拉夫` | 避免英文重音漂移 |
@@ -33,6 +33,16 @@ description: 小冷工业技术字幕与配音时间轴（V10.6.0 / Engine V11.0
 | `TPKT` / `COTP` / `TSAP` | `T P K T` / `C O T P` / `T S A P` | 避免辅音簇强行拼读或吞音 |
 | `OPC UA` / `opc.tcp` / `NodeId` | `O P C U A` / `O P C 点 T C P` / `节点 I D` | 统一工程读法，保留点号语义 |
 | `PROFINET` / `GSDML` / `GSD` | `普罗菲内特` / `G S D M L` / `G S D` | 统一音译，避免英文重音漂移与吞音 |
+| `IO` / `DCP` / `LLDP` / `IRT` / `NRT` / `RTA` | `I O` / `D C P` / `L L D P` / `I R T` / `N R T` / `R T A` | `IO` 仅匹配大写独立词（不误伤 `.io`、`GPIO`、`DIO`），避免缩写连读或误读 |
+| `RT` / `AR`（大写独立词） | `R T` / `A R` | 仅匹配大写独立词（不误伤 `RTU`、`start`、`card`、`art`） |
+| `Frame ID` / `DCE/RPC` / `APDU` | `帧 I D` / `D C E R P C` / `A P D U` | 帧标识与建联协议自然分读 |
+| `TPID` / `TCI` / `PCP` / `DEI` / `VID` / `FCS` | `T P I D` / `T C I` / `P C P` / `D E I` / `V I D` / `F C S` | `802.1Q` 与链路层字段逐字母清晰读出 |
+| `MRP` / `ICMP` / `UDP` / `ARP` | `M R P` / `I C M P` / `U D P` / `A R P` | 常见二/三层与环网协议缩写防吞音 |
+| `Wireshark` | `外尔鲨克` | 避免英文重读失真（可按实际试听微调） |
+| `PNIO-CM` / `pn_dcp` / `pn_io` | `P N I O C M` / `P N 下划线 D C P` / `P N 下划线 I O` | 避免建联模块名与抓包过滤器下划线连读卡顿 |
+| `eth.type` / `udp.port` | `E T H 点 type` / `U D P 点 port` | 过滤表达式保留点号读音且优先于 `UDP` |
+| `SPAN` / `TAP`（大写独立词） | `S P A N` / `T A P` | 仅匹配大写独立词（不误伤 `span`、`tap` 等英文词） |
+| `0xXXXX`（1–8 位十六进制字面量） | `零 X 八八九二`（如 `0x8892`）、`零 X 八 八 A 四`（如 `0x88A4`） | 防止读成“零叉八千八百九十二”；带边界保护，不误伤 `2720x1530` 或 `0x 线圈` |
 | `EtherCAT` / `WKC` / `ESI` / `PDO` / `SDO` | `以撒凯特` / `W K C` / `E S I` / `P D O` / `S D O` | 杜绝拆词误读（`以撒凯特` 可按实际试听微调） |
 
    - **连续十六进制报文防吞零与断句**：编译器先于术语替换执行 3 字节及以上连续十六进制顿号断句（避免 `DB`/`DC` 等合法十六进制字节打断整串报文）；严禁整串连续十六进制平读（如把 `01 10 00 00 00 02` 读成一串零），必须按字段加中文标签或逗号停顿，如 `站号 零一，功能码 一零，起始地址 零零 零零，数量 零零 零二`，`42 36 AE 14` → `四二、三六、A E、一四`。
@@ -44,9 +54,9 @@ description: 小冷工业技术字幕与配音时间轴（V10.6.0 / Engine V11.0
 | **`muxed_audio`** | 提供完整合法授权的逐句 WAV（配套运行版） | 基于真实 PCM 时长计算时间轴，生成有声 MP4 + 对齐 SRT，并复核成片实际响度 | 缺句静默降级或补假音频 |
 | **`silent_srt`** | 未提供真实逐句配音 | 输出无声待配音草稿 + 双轨 SRT | 严禁声称已达词级语音对齐或拼接旧片音轨 |
 
-- SRT 必须严格单调递增、零重叠、零越界、每屏 `<= 2` 行、无孤行标点。
+- SRT 必须严格单调递增、零重叠、零越界、每屏 `<= 2` 行、无孤行标点；Engine V11.0.3 `balance_two_lines` 画面显示轨维持每行 `<= 24` 字符，隐藏配音轨（`_tts.srt`）放宽至 `TTS_MAX_CHARS_PER_LINE = 32` 以容纳展开空格，并保护展开后的 `零 X ...` 十六进制短语及工业短语（如 `Ping 通`、`从站`、`Cycle Counter`、`Data Status`、`NameOfStation`、`ModuleDiffBlock`、`34964 端口`、`端口镜像`），不增删任何原始非空白字符。
 - 企业培训与官方操作视频禁止使用小冷个人口癖或克隆音色提示。
 
 ## 默认运行入口
 
-运行 `python -m runtime.cli validate timeline input.json` 校验时间轴。使用完整任务生成字幕时执行 `python -m runtime.cli draft job.json --out build/subtitles`。有声草稿通过 `episode` 为每镜提供真实 WAV。[运行层指南](../docs/engine-boundary.md)
+运行 `python -m runtime.cli validate timeline input.json` 校验时间轴。使用完整任务生成字幕时执行 `python -m runtime.cli draft job.json --out build/subtitles`（使用本地离线素材目录时附加 `--assets-root <目录>`）。有声草稿通过 `episode` 为每镜提供真实 WAV。[运行层指南](../docs/engine-boundary.md)

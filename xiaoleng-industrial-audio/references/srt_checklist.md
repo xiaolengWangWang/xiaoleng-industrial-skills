@@ -1,4 +1,4 @@
-# 剪映双轨 SRT 生成与对齐自检清单（V10.5.0 / Engine V10.0.4）
+# 剪映双轨 SRT 生成与对齐自检清单（V10.6.3 / Engine V11.0.3）
 
 ## 1. 标准双轨 SRT 输出格式样例
 
@@ -29,7 +29,7 @@ Modbus 采集老超时？先分清串口 RTU、网口 TCP 和透传模式！
 - [ ] 内置封面严格 `0.50s`，首句起播 `00:00:00,600`，尾留 `0.50s`；每段切镜点与对应首句口播误差 `<= 0.10s`，杜绝封面过长引发全集音画错位。
 - [ ] 相邻两句时间间隔严格保留静音间隙（默认 `0.25s`，企业 TTS 模式 `1.00s–3.00s`），严格单调递增、零重叠、零越界。
 - [ ] 剪映「野原小新」防重叠时长公式 `cue_dur = max(4.0, round(units / 3.90 + 0.50, 2))` 已按 `max(display_units, tts_units)` 校核。
-- [ ] 双轨时间轴逐条完全一致：`*_display.srt` 保留标准拼写；`*_tts.srt` 已完成全部高频术语防误读替换（`Modbus`→`莫德巴斯`、`RS-485`→`R S 四八五`、`VLAN`→`V兰`、`SCADA`→`斯嘎达`、`Node-RED`→`诺德瑞德`、`Telegraf`→`泰勒格拉夫`、`FCxx`→`F C xx`）及连续十六进制按字段断句。
-- [ ] 每条字幕控制在 **1–2 行**内，双行长度均衡，无行首标点孤行（`，。！？、：；）】》`），且无缺字方块（Tofu）高危字符。
+- [ ] 双轨时间轴逐条完全一致：`*_display.srt` 保留标准拼写；`*_tts.srt` 已完成全部高频术语防误读替换（`Modbus`→`莫德巴斯`、`RS-485`→`R S 四八五`、`VLAN`→`V兰`、`SCADA`→`斯嘎达`、`Node-RED`→`诺德瑞德`、`Telegraf`→`泰勒格拉夫`、`FCxx`→`F C xx`、`PROFINET`→`普罗菲内特`、`GSDML`→`G S D M L`、`IO`→`I O`、`DCP`→`D C P`、`LLDP`→`L L D P`、`IRT`→`I R T`、`NRT`/`RTA`/`RT`/`AR`、`Frame ID`→`帧 I D`、`VLAN ID`→`V兰 I D`、`DCE/RPC`、`APDU`/`TPID`/`TCI`/`PCP`/`DEI`/`VID`/`FCS`、`MRP`/`ICMP`/`UDP`/`ARP`、`Wireshark`→`外尔鲨克`、`VLAN 0`→`V兰 零`、`PNIO-CM`、`pn_dcp`/`pn_io`、`eth.type`/`udp.port` 及大写独立词 `SPAN`/`TAP`）、`0x` 十六进制字面量展开（如 `0x8892`→`零 X 八八九二`）及连续十六进制按字段断句。
+- [ ] 每条字幕控制在 **1–2 行**内（显示轨每行 `<= 24` 字符，隐藏 `_tts.srt` 配音轨 `<= 32` 字符），优先按句读标点与中英短语自然断行（不撕裂 `零 X 八 八 C C` 等展开十六进制串及 `Cycle Counter`/`Data Status`/`34964 端口`/`Ping 通`），无行首标点孤行（`，。！？、：；）】》`），且无缺字方块（Tofu）高危字符。
 - [ ] 专业术语、集数编号与技术数字与上游 `KnowledgeObject` 全篇一致。
 - [ ] 若未提供逐句真实 WAV，已在交付说明中明确标注为 `silent_srt`；若为 `muxed_audio` 有声成片，需同步复核实际响度。
