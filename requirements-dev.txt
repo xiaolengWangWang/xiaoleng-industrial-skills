@@ -1,5 +1,5 @@
 Pillow==13.0.0
-PyYAML==6.0.4
+PyYAML==6.0.5
 fonttools==4.69.1
 jsonschema==4.26.0
 attrs==26.1.0
